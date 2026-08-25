@@ -75,8 +75,17 @@ def table(results: list[dict]) -> str:
             expected = WEEK0_SECTIONS.get(site)
             if expected and r["sections"] < expected * SECTION_SHORTFALL:
                 cells.append(f"{'무효':>13} ")
+                d = r.get("diag") or {}
+                why = (
+                    f"HTTP {d.get('status')} · 본문 {d.get('text_len')}자"
+                    f" · 제목 {d.get('title') or '(없음)'!r}"
+                    if d else "진단 정보 없음 (이전 형식의 결과 파일)"
+                )
                 invalid.append(
-                    f"{site}/{m}: 구간 {r['sections']}개 (0주차 {expected}개) — 페이지가 열리지 않았다")
+                    f"{site}/{m}: 구간 {r['sections']}개 (0주차 {expected}개) — {why}")
+                if d.get("final_url") and d["final_url"].rstrip("/") not in (
+                    "", None):
+                    invalid.append(f"    최종 URL: {d['final_url']}")
                 continue
             totals[m][0] += r["blank"]
             totals[m][1] += r["sections"]

@@ -86,8 +86,16 @@ def shoot(page: Page, mode: str, cfg: CaptureConfig) -> list[Image.Image]:
 def run_one(name: str, url: str, mode: str, cfg: CaptureConfig, raw_dir: Path) -> dict:
     started = time.monotonic()
     with open_page(cfg) as page:
-        page.goto(url, wait_until="load")
+        resp = page.goto(url, wait_until="load")
         page.wait_for_timeout(500)
+        # 페이지가 안 열렸을 때 원인을 추측하지 않도록 응답을 기록해 둔다.
+        # 차단 페이지·리다이렉트·에러 페이지는 전부 "구간 1개"로 똑같이 보인다.
+        diag = {
+            "status": resp.status if resp else None,
+            "final_url": page.url[:200],
+            "title": (page.title() or "")[:120],
+            "text_len": page.evaluate("(document.body && document.body.innerText || '').length"),
+        }
         images = shoot(page, mode, cfg)
         page_height = page.evaluate("document.documentElement.scrollHeight")
 
@@ -108,6 +116,7 @@ def run_one(name: str, url: str, mode: str, cfg: CaptureConfig, raw_dir: Path) -
         "blank_ratio": round(failed / total, 4) if total else 0.0,
         "page_height": page_height,
         "elapsed_s": round(time.monotonic() - started, 1),
+        "diag": diag,
     }
 
 
