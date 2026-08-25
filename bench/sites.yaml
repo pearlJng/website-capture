@@ -1,0 +1,30 @@
+# 벤치마크 대상. ★는 실제 업무 대상 사이트.
+# 0주차 결정: stripe·notion은 네 방식 모두 0%로 변별력이 없어 교체 대상.
+sites:
+  - name: apple_airpods
+    url: https://www.apple.com/kr/airpods-pro/
+    note: 스크롤 트리거 애니메이션. native 63% → strip 0%
+  - name: toss
+    url: https://toss.im/
+    note: sticky 스크롤. 페이지 높이 50,502px, prepared 79% → strip 0%
+  - name: linear
+    url: https://linear.app/
+    note: 발견 1의 반증 근거 (광범위 셀렉터가 레이아웃 파괴)
+  - name: studioxlab
+    url: https://studioxlab.co.kr/
+    star: true
+  - name: poscoflow
+    url: https://poscoflow.com/kr
+    star: true
+    note: fixed 콘텐츠 패널 + 카운터 애니메이션. 결함 3개가 여기서 나왔다
+  # 교체 대상 — 1주차에 실무 사이트로 대체
+  - name: stripe
+    url: https://stripe.com/
+    replace: true
+  - name: notion
+    url: https://www.notion.so/
+    replace: true
+
+modes: [native, scroll, prepared, strip]
+viewport: [1440, 900]
+strip_height: 900

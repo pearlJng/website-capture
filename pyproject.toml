@@ -1,0 +1,16 @@
+[project]
+name = "wsnap"
+version = "0.1.0"
+description = "인터랙션이 많은 웹사이트를 누락 없이 캡처해 IMG/PDF로 출력한다"
+requires-python = ">=3.11"
+dependencies = ["playwright>=1.49", "pillow>=10.0", "anthropic>=0.40", "pyyaml>=6.0"]
+
+[project.scripts]
+wsnap = "wsnap.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

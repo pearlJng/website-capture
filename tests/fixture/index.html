@@ -1,0 +1,64 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<title>wsnap 회귀 픽스처</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font:16px/1.6 sans-serif;color:#111}
+  section{min-height:900px;padding:60px}
+  /* 발견 5 — 전역 fixed 네비. 모든 스트립에 중복되면 안 된다. */
+  #nav{position:fixed;top:0;left:0;right:0;height:64px;background:#101820;color:#fff;
+       display:flex;align-items:center;padding:0 24px;z-index:50}
+  /* 발견 1 — 스크롤 트리거 애니메이션. 발화 전에는 백지. */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .4s,transform .4s}
+  .reveal.on{opacity:1;transform:none}
+  .block{height:240px;border-radius:8px;margin:16px 0;
+         background:linear-gradient(135deg,#1B4DFF,#7C9BFF 60%,#C62828)}
+  .text{columns:3;column-gap:24px}
+  /* 발견 2·3 — sticky 스크롤 연출. 스크롤 길이만 길고 내용은 고정된다. */
+  #stickyWrap{height:3600px;position:relative;background:#EDEFF2}
+  #stickyWrap .pin{position:sticky;top:64px;height:836px;display:flex;
+       align-items:center;justify-content:center;flex-direction:column;gap:20px}
+  #counter{font:700 96px/1 monospace;color:#1B4DFF}
+  /* 발견 4 — fixed로 만든 콘텐츠 패널. 제 구간에서는 반드시 보여야 한다. */
+  #fixedSection{height:1800px;position:relative;background:#151B23}
+  #fixedSection .panel{position:fixed;top:64px;left:0;right:0;height:836px;
+       background:#151B23;color:#E7ECF2;display:flex;align-items:center;
+       justify-content:center;font-size:40px;font-weight:700}
+</style></head><body>
+<div id="nav">전역 고정 네비게이션 (첫 스트립에만 나와야 함)</div>
+
+<section style="padding-top:120px">
+  <h1>히어로</h1>
+  <div class="block"></div>
+  <p class="text">본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문
+    본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문 본문.</p>
+</section>
+
+<section><h2>스크롤 트리거 섹션</h2>
+  <div class="reveal"><div class="block"></div>
+    <p class="text">이 문단은 스크롤로 진입해야 나타난다. 워밍업 없이 찍으면 백지로 남는다.
+      백지로 남으면 게이트가 실패로 판정해야 한다. 그것이 발견 1의 재현이다.</p></div></section>
+
+<section><h2>지연 로딩 이미지</h2>
+  <img loading="lazy" width="1200" height="400" alt="lazy"
+    src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='400'><defs><linearGradient id='g'><stop offset='0' stop-color='%231B7A4B'/><stop offset='1' stop-color='%23B26A00'/></linearGradient></defs><rect width='1200' height='400' fill='url(%23g)'/><text x='40' y='210' font-size='48' fill='white'>lazy image</text></svg>">
+</section>
+
+<div id="stickyWrap"><div class="pin">
+  <h2>sticky 스크롤 구간</h2>
+  <div id="counter">0</div>
+  <p>스크롤이 진행돼도 화면이 거의 바뀌지 않는다. 카운터 숫자만 달라진다.</p>
+</div></div>
+
+<div id="fixedSection"><div class="panel">position:fixed 로 만든 콘텐츠 패널</div></div>
+
+<section><h2>마지막 섹션</h2><div class="block"></div>
+  <p class="text">끝. 여기까지 누락 없이 찍혀야 한다.</p></section>
+
+<script>
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('on')));
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  const wrap = document.getElementById('stickyWrap'), c = document.getElementById('counter');
+  addEventListener('scroll', () => {
+    const p = (scrollY - wrap.offsetTop) / wrap.offsetHeight;
+    c.textContent = Math.max(0, Math.min(1000, Math.round(p * 1000)));
+  }, {passive:true});
+</script></body></html>
