@@ -1,0 +1,84 @@
+name: 벤치마크
+
+# 로컬 PC 없이 GitHub에서 실행한다.
+# Actions 탭 → 벤치마크 → "Run workflow" 버튼.
+# 끝나면 결과표가 요약에 뜨고, 라벨링셋을 zip으로 내려받을 수 있다.
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: '측정할 사이트 (쉼표 구분, 비우면 전부)'
+        required: false
+        default: ''
+      label_size:
+        description: '라벨링셋 장수'
+        required: false
+        default: '60'
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: 의존성 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: 캡처 및 측정
+        env:
+          PYTHONPATH: src
+        run: |
+          if [ -n "${{ inputs.sites }}" ]; then
+            python bench/run.py --sites "${{ inputs.sites }}"
+          else
+            python bench/run.py
+          fi
+
+      - name: 결과표 및 라벨링셋 생성
+        env:
+          PYTHONPATH: src
+        run: |
+          python bench/report.py --label-size "${{ inputs.label_size }}" | tee report.txt
+
+      - name: 요약에 결과표 출력
+        if: always()
+        run: |
+          {
+            echo '## 벤치마크 결과'
+            echo ''
+            echo '각 칸은 `이번 측정 / 0주차` 입니다. `!` 가 붙은 칸이 회귀입니다.'
+            echo ''
+            echo '```'
+            cat report.txt 2>/dev/null || echo '(결과표 없음 — 측정 단계 로그를 확인하세요)'
+            echo '```'
+            echo ''
+            echo '라벨링셋은 아래 Artifacts 에서 `labeling-set` 을 내려받아 압축을 풀고'
+            echo '`label.html` 을 더블클릭하면 됩니다. 서버가 필요 없습니다.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 라벨링셋 업로드
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: labeling-set
+          path: dataset/label/
+          if-no-files-found: warn
+
+      - name: 원시 측정값 업로드
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-results
+          path: |
+            bench_results.json
+            report.txt
+          if-no-files-found: warn
