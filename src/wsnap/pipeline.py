@@ -40,7 +40,7 @@ def run(url: str, out_dir: Path, cfg: CaptureConfig | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     with open_page(cfg) as page:
-        page.goto(url, wait_until="domcontentloaded")
+        page.goto(url, wait_until="load")
         if cfg.disable_animations:
             freeze_animations(page)
         prep = warm_up(page, cfg.viewport_height, cfg.prepare_timeout_ms)

@@ -23,6 +23,10 @@ def open_page(cfg: CaptureConfig) -> Iterator[Page]:
             context = browser.new_context(
                 viewport={"width": cfg.viewport_width, "height": cfg.viewport_height},
                 device_scale_factor=1,
+                # poscoflow 처럼 style-src 에 nonce 를 강제하는 사이트에서는
+                # 애니메이션 정지 CSS 주입이 CSP 에 막혀 파이프라인 전체가 죽는다.
+                # 우리는 페이지를 촬영만 하므로 CSP 를 끄고 연다.
+                bypass_csp=True,
             )
             page = context.new_page()
             yield page

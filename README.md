@@ -39,6 +39,7 @@ GitHub **Actions 탭 → 벤치마크 → Run workflow** 버튼을 누르면 끝
 | [docs/00-ax-plan.md](docs/00-ax-plan.md) | AX 기획안 — 워크플로우, 자동화 범위, 병목 분석, 기능 설계 |
 | [docs/01-week0-benchmark.md](docs/01-week0-benchmark.md) | 0주차 실측 — 캡처 방식 4종 실패율, 발견 9건, 결정사항 |
 | [docs/02-implementation-plan.md](docs/02-implementation-plan.md) | 구현 계획 — 주차별 로드맵, 데이터 계약, 리스크, 결정 필요 항목 |
+| [docs/03-benchmark-log.md](docs/03-benchmark-log.md) | 벤치마크 실행 기록 — 회차별 결과와 발견 |
 | [docs/artifact/](docs/artifact/) | 리포트 아티팩트 원본 — 0주차 실측(스크린샷 포함) · 구현 로드맵 |
 
 ## 구조
@@ -68,6 +69,6 @@ tests/
 
 - 캡처 아키텍처 **스트립 방식 확정** — 풀페이지 캡처 미사용 (0주차 실패율 61.2% → 0.0%)
 - 발견 6(fixed 규칙) 포함 **회귀 테스트 11개 통과**
-- 벤치마크 하네스 재작성 완료 — 실사이트 측정은 로컬 PC에서 실행 필요
+- **1회차 실사이트 재측정 완료** — 스트립 6개 사이트 0.0% 재현, CSP 결함 2건 수정
 - 다음 작업: 라벨링셋 재구축(2주차 · 공백 A 해소)
 - 미해결: 평평비율 계산 파라미터가 라벨링셋과 함께 유실 — [구현 계획 §1](docs/02-implementation-plan.md) 참조

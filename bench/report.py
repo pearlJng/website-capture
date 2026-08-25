@@ -40,6 +40,15 @@ WEEK0 = {
     "poscoflow": {"native": 0.58, "scroll": 0.42, "prepared": 0.50, "strip": 0.0},
 }
 WEEK0_TOTAL = {"native": 0.612, "scroll": 0.374, "prepared": 0.381, "strip": 0.0}
+
+# 0주차의 구간 수. 페이지가 제대로 열리지 않으면 구간이 몇 개 안 잡히고,
+# 그 몇 개가 우연히 안 비면 실패율이 0% 로 찍혀 정상처럼 보인다.
+# 실제로 1회차 실측에서 poscoflow 가 1구간만 잡히고도 0% 로 표시됐다.
+WEEK0_SECTIONS = {
+    "apple_airpods": 30, "linear": 12, "stripe": 15,
+    "toss": 56, "notion": 4, "studioxlab": 9, "poscoflow": 12,
+}
+SECTION_SHORTFALL = 0.5  # 0주차 구간 수의 절반에 못 미치면 측정 자체를 못 믿는다
 MODES = ("native", "scroll", "prepared", "strip")
 REGRESSION_TOLERANCE = 0.05  # 5%p 넘게 나빠지면 회귀로 본다
 
@@ -53,12 +62,21 @@ def table(results: list[dict]) -> str:
 
     totals = {m: [0, 0] for m in MODES}
     regressions: list[str] = []
+    invalid: list[str] = []
     for site in sites:
         cells = []
         for m in MODES:
             r = by.get((site, m))
             if not r:
                 cells.append(f"{'—':>18}")
+                continue
+            # 구간 수가 0주차보다 크게 모자라면 페이지가 제대로 안 열린 것이다.
+            # 이런 측정의 실패율은 의미가 없으므로 숫자를 내지 않는다.
+            expected = WEEK0_SECTIONS.get(site)
+            if expected and r["sections"] < expected * SECTION_SHORTFALL:
+                cells.append(f"{'무효':>13} ")
+                invalid.append(
+                    f"{site}/{m}: 구간 {r['sections']}개 (0주차 {expected}개) — 페이지가 열리지 않았다")
                 continue
             totals[m][0] += r["blank"]
             totals[m][1] += r["sections"]
@@ -87,7 +105,11 @@ def table(results: list[dict]) -> str:
     if not full_run:
         lines.append("(부분 측정 — 0주차 총계와는 비교하지 않는다)")
     lines.append("")
-    lines.append("각 칸: 이번 측정 / 0주차 · ! 는 5%p 초과 악화")
+    lines.append("각 칸: 이번 측정 / 0주차 · ! 는 5%p 초과 악화 · 무효 는 페이지가 안 열린 측정")
+    if invalid:
+        lines.append("")
+        lines.append("측정 무효 (실패율을 신뢰할 수 없음):")
+        lines += [f"  - {r}" for r in invalid]
     if regressions:
         lines.append("")
         lines.append("회귀:")

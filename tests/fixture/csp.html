@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- poscoflow 재현 — style-src 에 nonce 를 강제해 인라인 스타일 주입을 막는다.
+     bypass_csp 없이는 freeze_animations() 의 add_style_tag 가 여기서 죽는다. -->
+<meta http-equiv="Content-Security-Policy" content="style-src 'self' 'nonce-abc123'; script-src 'self' 'nonce-abc123'">
+<title>CSP 픽스처</title>
+<style nonce="abc123">
+  *{box-sizing:border-box} body{margin:0;font:16px/1.6 sans-serif}
+  #nav{position:fixed;top:0;left:0;right:0;height:64px;background:#101820;color:#fff;
+       display:flex;align-items:center;padding:0 24px;z-index:9}
+  section{min-height:900px;padding:100px 60px}
+  .block{height:300px;border-radius:8px;margin:16px 0;
+         background:linear-gradient(120deg,#0F6E4E,#54C293 60%,#A9531B)}
+  .reveal{opacity:0;transition:opacity .5s}
+  .reveal.on{opacity:1}
+  .text{columns:3;column-gap:24px}
+</style></head><body>
+<div id="nav">CSP 가 걸린 페이지의 고정 네비</div>
+<section><h1>첫 화면</h1><div class="block"></div>
+  <p class="text">CSP 가 인라인 스타일과 스크립트를 막는 페이지다. 캡처 파이프라인은
+    이런 사이트에서도 열려야 한다. 실무 대상 사이트가 정확히 이 구성이었다.</p></section>
+<section><h2>스크롤 트리거</h2>
+  <div class="reveal"><div class="block"></div>
+    <p class="text">스크롤로 진입해야 나타난다. 워밍업 없이 찍으면 백지로 남는다.</p></div></section>
+<section><h2>마지막</h2><div class="block"></div>
+  <p class="text">여기까지 누락 없이 찍혀야 한다.</p></section>
+<script nonce="abc123">
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('on')));
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script></body></html>

@@ -86,7 +86,7 @@ def shoot(page: Page, mode: str, cfg: CaptureConfig) -> list[Image.Image]:
 def run_one(name: str, url: str, mode: str, cfg: CaptureConfig, raw_dir: Path) -> dict:
     started = time.monotonic()
     with open_page(cfg) as page:
-        page.goto(url, wait_until="domcontentloaded")
+        page.goto(url, wait_until="load")
         page.wait_for_timeout(500)
         images = shoot(page, mode, cfg)
         page_height = page.evaluate("document.documentElement.scrollHeight")

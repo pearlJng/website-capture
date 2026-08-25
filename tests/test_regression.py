@@ -127,9 +127,40 @@ def test_capture() -> None:
         httpd.shutdown()
 
 
+def test_csp_site() -> None:
+    """CSP 가 인라인 주입을 막는 사이트에서도 파이프라인이 열려야 한다.
+
+    실측에서 poscoflow 가 style-src nonce 를 강제해 add_style_tag 가 죽었고,
+    prepared·strip 두 모드가 통째로 측정 실패했다. bypass_csp 로 막은 회귀다.
+    """
+    print("CSP 사이트")
+    httpd = serve(ROOT / "fixture")
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            cfg = CaptureConfig(executable_path=CHROMIUM)
+            url = f"http://127.0.0.1:{httpd.server_address[1]}/csp.html"
+            try:
+                m = run(url, out, cfg)
+                opened = True
+                err = ""
+            except Exception as exc:
+                opened, err, m = False, str(exc)[:120], None
+            check("CSP 페이지에서 파이프라인이 죽지 않는다", opened, err)
+            if not m:
+                return
+            fails = [s for s in m["sections"] if s["verdict"] == "fail"]
+            check("CSP 페이지에 빈 스트립이 없다", not fails, f"{len(fails)}건")
+            check("페이지가 한 구간으로 쪼그라들지 않는다",
+                  len(m["sections"]) >= 3, f"{len(m['sections'])}구간")
+    finally:
+        httpd.shutdown()
+
+
 if __name__ == "__main__":
     test_pure_functions()
     test_capture()
+    test_csp_site()
     print()
     if _failures:
         print(f"실패 {len(_failures)}건: {', '.join(_failures)}")
