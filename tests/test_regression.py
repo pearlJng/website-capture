@@ -26,7 +26,6 @@ from wsnap.metrics import measure  # noqa: E402
 from wsnap.pipeline import run  # noqa: E402
 
 CHROMIUM = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome"
-PORT = 8899
 
 _failures: list[str] = []
 
@@ -37,9 +36,14 @@ def check(name: str, ok: bool, detail: str = "") -> None:
         _failures.append(name)
 
 
-def serve(directory: Path) -> socketserver.TCPServer:
+class _Server(socketserver.TCPServer):
+    allow_reuse_address = True
+
+
+def serve(directory: Path) -> _Server:
+    """빈 포트를 잡는다. 고정 포트는 동시에 돌리는 다른 프로세스와 부딪힌다."""
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(directory))
-    httpd = socketserver.TCPServer(("127.0.0.1", PORT), handler)
+    httpd = _Server(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
@@ -81,7 +85,7 @@ def test_capture() -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             cfg = CaptureConfig(executable_path=CHROMIUM)
-            m = run(f"http://127.0.0.1:{PORT}/", out, cfg)
+            m = run(f"http://127.0.0.1:{httpd.server_address[1]}/", out, cfg)
 
             check("워밍업이 타임아웃 없이 끝난다", not m["prepare"]["timed_out"],
                   f"{m['prepare']['elapsed_ms']}ms")

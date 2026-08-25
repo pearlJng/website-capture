@@ -10,8 +10,12 @@ python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ./.venv/bin/playwright install chromium
 
-PYTHONPATH=src ./.venv/bin/python tests/test_regression.py   # 회귀 테스트
-PYTHONPATH=src ./.venv/bin/python -m wsnap.cli <URL> -f pdf   # 캡처
+PYTHONPATH=src ./.venv/bin/python tests/test_regression.py    # 회귀 테스트 (네트워크 불필요)
+PYTHONPATH=src ./.venv/bin/python -m wsnap.cli <URL> -f pdf    # 캡처
+
+PYTHONPATH=src ./.venv/bin/python bench/run.py                 # 7개 사이트 x 4개 모드 측정
+PYTHONPATH=src ./.venv/bin/python bench/run.py --fixture       # 하네스만 점검 (네트워크 불필요)
+PYTHONPATH=src ./.venv/bin/python bench/report.py              # 결과표 + 라벨링셋 생성
 ```
 
 > 원격 세션(Claude Code on the web)에서는 외부 사이트 접속이 egress 정책에 막힌다.
@@ -40,6 +44,10 @@ src/wsnap/
   export.py       기능 3 — 스티칭, PNG/ZIP/PDF
   pipeline.py     전체 흐름 → manifest.json
   cli.py          wsnap <url> -f pdf|png|zip|stitched
+bench/
+  sites.yaml      벤치마크 대상 (★는 실무 사이트)
+  run.py          4개 모드 캡처 + 구간별 실패율 측정
+  report.py       0주차 대비 결과표 + 라벨링셋·판정 페이지 생성
 tests/
   fixture/        발견 1~7을 한 페이지에 재현한 회귀 픽스처
   test_regression.py
@@ -49,5 +57,6 @@ tests/
 
 - 캡처 아키텍처 **스트립 방식 확정** — 풀페이지 캡처 미사용 (0주차 실패율 61.2% → 0.0%)
 - 발견 6(fixed 규칙) 포함 **회귀 테스트 11개 통과**
-- 다음 작업: 실사이트 벤치마크 재구축(1주차), 라벨링셋 재구축(2주차)
+- 벤치마크 하네스 재작성 완료 — 실사이트 측정은 로컬 PC에서 실행 필요
+- 다음 작업: 라벨링셋 재구축(2주차 · 공백 A 해소)
 - 미해결: 평평비율 계산 파라미터가 라벨링셋과 함께 유실 — [구현 계획 §1](docs/02-implementation-plan.md) 참조
