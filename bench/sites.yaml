@@ -14,9 +14,11 @@ sites:
     url: https://studioxlab.co.kr/
     star: true
   - name: poscoflow
-    url: https://poscoflow.com/kr
+    # 3회차(2026-08-25): poscoflow.com/kr → www.poscoflow.com/kr 로 리다이렉트된 뒤
+    # HTTP 404. 0주차 이후 사이트 구조가 바뀌었다. 루트로 바꿔 재측정한다.
+    url: https://www.poscoflow.com/
     star: true
-    note: fixed 콘텐츠 패널 + 카운터 애니메이션. 결함 3개가 여기서 나왔다
+    note: fixed 콘텐츠 패널 + 카운터 애니메이션. 결함 5개가 여기서 나왔다
   # 교체 대상 — 1주차에 실무 사이트로 대체
   - name: stripe
     url: https://stripe.com/

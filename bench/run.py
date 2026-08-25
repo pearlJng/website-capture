@@ -96,6 +96,13 @@ def run_one(name: str, url: str, mode: str, cfg: CaptureConfig, raw_dir: Path) -
             "title": (page.title() or "")[:120],
             "text_len": page.evaluate("(document.body && document.body.innerText || '').length"),
         }
+        # 404·5xx 는 측정할 페이지가 없다는 뜻이다. 촬영해봐야 에러 페이지 한 장이
+        # 나오고, 그 한 장이 안 비면 실패율 0% 로 둔갑한다(발견 11). 여기서 끊는다.
+        if diag["status"] and diag["status"] >= 400:
+            raise RuntimeError(
+                f"HTTP {diag['status']} — {diag['final_url']} (제목 {diag['title']!r}). "
+                "URL 이 살아 있는지 확인하세요."
+            )
         images = shoot(page, mode, cfg)
         page_height = page.evaluate("document.documentElement.scrollHeight")
 
