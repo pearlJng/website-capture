@@ -1,6 +1,7 @@
 # 구현 계획 — 기획안을 솔루션으로
 
 > 작성 2026-08-25 · 기준 문서: [00-ax-plan.md](00-ax-plan.md), [01-week0-benchmark.md](01-week0-benchmark.md)
+> 공유 링크: https://claude.ai/code/artifact/c3ef4264-a759-4326-ae7d-2c452af04250
 
 0주차에서 아키텍처는 확정됐다(스트립 방식, fixed는 소속 섹션 범위로 판단).
 이 문서는 그 결정을 코드로 옮기는 순서와, 옮기는 과정에서 새로 드러난 두 개의 공백을 정리한다.

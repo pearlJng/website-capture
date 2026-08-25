@@ -1,0 +1,294 @@
+<title>캡처 파이프라인 로드맵</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#F1F3F1; --card:#FFFFFF; --sunk:#E7EAE7;
+  --ink:#14181A; --muted:#5C6763; --line:#D2D8D4;
+  --accent:#0F6E4E; --accent-soft:#DCEDE4;
+  --warn:#A9531B; --warn-soft:#F6E7DA;
+  --stop:#9E2C22;
+  --display:"Gothic A1",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --body:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#0D1211; --card:#161C1A; --sunk:#1E2523;
+  --ink:#E3EAE6; --muted:#8E9C97; --line:#28312E;
+  --accent:#54C293; --accent-soft:#17332A;
+  --warn:#E3A063; --warn-soft:#33251A;
+  --stop:#E07068;
+}}
+:root[data-theme="dark"]{
+  --ground:#0D1211; --card:#161C1A; --sunk:#1E2523;
+  --ink:#E3EAE6; --muted:#8E9C97; --line:#28312E;
+  --accent:#54C293; --accent-soft:#17332A;
+  --warn:#E3A063; --warn-soft:#33251A;
+  --stop:#E07068;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);
+  font-weight:400;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:920px;margin:0 auto;padding:64px 24px 110px;
+  display:flex;flex-direction:column;gap:62px}
+p{margin:0;max-width:64ch}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(30px,5.2vw,44px);font-weight:800;line-height:1.18;text-wrap:balance}
+h2{font-size:21px;font-weight:700}
+h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* header */
+header{border-bottom:2px solid var(--ink);padding-bottom:30px}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent)}
+.lede{font-size:16.5px;color:var(--muted);font-weight:300;margin-top:16px}
+.tally{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.t{flex:1 1 140px;background:var(--card);border:1px solid var(--line);padding:14px 16px;
+  display:flex;flex-direction:column;gap:3px}
+.t .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.t .v{font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums}
+.t .n{font-size:12px;color:var(--muted);line-height:1.45}
+.v.go{color:var(--accent)} .v.hold{color:var(--warn)}
+
+/* section heading */
+section{display:flex;flex-direction:column;gap:20px}
+.shead{display:flex;align-items:baseline;gap:11px;border-bottom:1px solid var(--line);padding-bottom:11px}
+.shead .tag{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted)}
+
+/* module ledger */
+.ledger{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:8px 152px 1fr auto;align-items:center;gap:14px;
+  padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .stripe{align-self:stretch;background:var(--line)}
+.row.done .stripe{background:var(--accent)}
+.row.partial .stripe{background:var(--warn)}
+.row .name{font-family:var(--mono);font-size:12.5px;font-weight:600}
+.row .what{font-size:13px;color:var(--muted);line-height:1.5}
+.state{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;padding:3px 8px;white-space:nowrap;
+  background:var(--sunk);color:var(--muted)}
+.row.done .state{background:var(--accent-soft);color:var(--accent)}
+.row.partial .state{background:var(--warn-soft);color:var(--warn)}
+
+/* gap cards */
+.gap{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);
+  padding:18px 20px;display:flex;flex-direction:column;gap:9px}
+.gap .lab{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--warn);font-weight:600}
+.gap p{font-size:13.5px;line-height:1.68}
+.arrow{font-size:13.5px;padding-top:9px;border-top:1px dashed var(--line);color:var(--ink);font-weight:500}
+
+/* weeks */
+.weeks{display:flex;flex-direction:column;gap:0}
+.week{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.week:last-child{border-bottom:1px solid var(--line)}
+.week .no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);
+  letter-spacing:.06em;padding-top:3px}
+.week .body{display:flex;flex-direction:column;gap:9px}
+.week ul{margin:0;padding-left:17px;display:flex;flex-direction:column;gap:5px}
+.week li{font-size:13.5px;color:var(--muted);line-height:1.6}
+.accept{font-size:12.5px;font-family:var(--mono);background:var(--sunk);padding:7px 11px;
+  align-self:flex-start;line-height:1.55}
+.accept b{color:var(--accent);font-weight:600}
+
+.scroller{overflow-x:auto}
+pre{font-family:var(--mono);font-size:11.5px;background:var(--card);border:1px solid var(--line);
+  padding:16px 18px;margin:0;overflow-x:auto;line-height:1.72}
+code{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:1px 5px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap}
+ol.decide{margin:0;padding-left:19px;display:flex;flex-direction:column;gap:9px}
+ol.decide li{font-size:14px;line-height:1.62}
+ol.decide b{font-family:var(--display);font-weight:700}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;max-width:68ch}
+footer{font-family:var(--mono);font-size:11px;color:var(--muted);
+  border-top:1px solid var(--line);padding-top:20px}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:560px){
+  .row{grid-template-columns:6px 1fr;row-gap:5px;padding-right:14px}
+  .row .state{grid-column:2;justify-self:start}
+  .week{grid-template-columns:1fr;gap:8px}
+}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">웹사이트 스냅샷 · 0주차 → 1주차</div>
+  <h1>기획안을 파이프라인으로 옮기는 순서</h1>
+  <p class="lede">0주차에 아키텍처는 확정됐다. 이 문서는 그 결정을 코드로 옮긴 현재 상태와,
+    옮기는 과정에서 새로 드러난 두 개의 공백, 그리고 앞으로 4주의 순서를 정리한다.</p>
+  <div class="tally">
+    <div class="t"><div class="k">회귀 테스트</div><div class="v go mono">11 / 11</div>
+      <div class="n">발견 1~7 재현 픽스처</div></div>
+    <div class="t"><div class="k">검증 완료 모듈</div><div class="v go mono">6</div>
+      <div class="n">판정 · 출력 · fixed 규칙</div></div>
+    <div class="t"><div class="k">픽스처만 검증</div><div class="v hold mono">4</div>
+      <div class="n">실사이트는 1주차</div></div>
+    <div class="t"><div class="k">진행을 막는 공백</div><div class="v hold mono">2</div>
+      <div class="n">지표 정의 · 중복 임계값</div></div>
+  </div>
+</header>
+
+<section>
+  <div class="shead"><h2>파이프라인 현황</h2><span class="tag">모듈별 상태</span></div>
+  <p>0주차 결정사항이 상수와 규칙으로 코드에 박혀 있다. 네트워크 없이 검증 가능한 계층은
+    실제로 돌려서 확인했고, 브라우저를 실제 사이트에 붙이는 계층만 남았다.</p>
+  <div class="ledger">
+    <div class="row done"><span class="stripe"></span><span class="name">config.py</span>
+      <span class="what">0주차 확정 상수 — 스트립 900px, 게이트 임계값, 해밍거리 9</span>
+      <span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">fixed_rule.js</span>
+      <span class="what">발견 6 — fixed를 소속 섹션의 스크롤 범위로 판단</span>
+      <span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">metrics.py</span>
+      <span class="what">화소 분산 + 평평한 블록 비율</span><span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">gate.py</span>
+      <span class="what">확신 구간만 자동 판정, 나머지 AI 위임</span><span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">dedupe.py</span>
+      <span class="what">발견 7 — dHash + 해밍거리 중복 탐지</span><span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">export.py</span>
+      <span class="what">스티칭 · PNG / ZIP / PDF 출력</span><span class="state">검증</span></div>
+    <div class="row partial"><span class="stripe"></span><span class="name">prepare.py</span>
+      <span class="what">워밍업 스크롤 · 애니메이션 정지 · 렌더링 대기</span>
+      <span class="state">픽스처</span></div>
+    <div class="row partial"><span class="stripe"></span><span class="name">capture.py</span>
+      <span class="what">스트립 촬영 · 겹침 제거</span><span class="state">픽스처</span></div>
+    <div class="row partial"><span class="stripe"></span><span class="name">pipeline.py</span>
+      <span class="what">전체 흐름 → manifest.json</span><span class="state">픽스처</span></div>
+    <div class="row partial"><span class="stripe"></span><span class="name">cli.py</span>
+      <span class="what">wsnap &lt;url&gt; -f pdf | png | zip | stitched</span><span class="state">픽스처</span></div>
+    <div class="row"><span class="stripe"></span><span class="name">vision.py</span>
+      <span class="what">비전 모델 판정 — 게이트가 넘긴 구간만</span><span class="state">2주차</span></div>
+    <div class="row"><span class="stripe"></span><span class="name">recapture.py</span>
+      <span class="what">실패 구간만 재촬영 후 원본에 병합</span><span class="state">2주차</span></div>
+  </div>
+  <p class="note">회귀 픽스처를 새로 만들었다. 스크롤 트리거 애니메이션, sticky 스크롤 구간,
+    fixed 콘텐츠 패널, 전역 네비, 지연 로딩 이미지, 카운터 애니메이션을 한 페이지에 재현한다.
+    <b>외부 사이트 없이 발견 1~7의 회귀를 잡는다.</b> 픽스처에서 전역 네비는 첫 스트립에만 찍혔고,
+    fixed 콘텐츠 패널은 제 구간 <span class="mono">6300~8100px</span>에서만 정상 표시됐다 —
+    0주차에 세 번 틀렸던 그 규칙이 코드로 재현된다.</p>
+</section>
+
+<section>
+  <div class="shead"><h2>진행을 막는 공백</h2><span class="tag">코드로 옮기며 드러남</span></div>
+
+  <div class="gap"><div class="lab">공백 A · 2주차를 막는다</div>
+    <h3>평평비율을 어떻게 계산했는지가 유실됐다</h3>
+    <p>0주차 리포트에는 <b>임계값</b>만 남아 있다 —
+      <code>분산&lt;5 그리고 평평비율≥0.50</code>이면 실패 확정.
+      그런데 평평비율을 <b>어떤 블록 크기로, 블록당 어떤 분산 기준으로</b> 쟀는지는 적혀 있지 않다.
+      그 두 파라미터가 라벨링셋 60장과 함께 날아갔다.</p>
+    <p>지금 값(32px 블록, 블록 분산 2.0 미만)으로 픽스처를 돌리면
+      <span class="mono">10개 구간 전부 AI 위임 · 자동 처리 0%</span>다. 0주차의 60%와 맞지 않는다.
+      임계값이 맞아도 지표 정의가 다르면 의미가 없다.</p>
+    <div class="arrow">→ 임계값 재튜닝이 아니라 <b>지표 정의부터</b> 라벨과 함께 다시 맞춰야 한다. 2주차 최우선.</div></div>
+
+  <div class="gap"><div class="lab">공백 B · 확정 필요</div>
+    <h3>중복 임계값 9는 저텍스처 화면에서 과탐한다</h3>
+    <p>픽스처 10개 구간 중 6개가 중복으로 잡혔다. sticky 구간의 진짜 중복과
+      fixed 패널의 진짜 중복은 옳지만, 밝기 편차가 작은 화면끼리 해시가 뭉개지면서
+      서로 다른 섹션까지 묶였다.</p>
+    <div class="arrow">→ 0주차 결정사항 “임계값은 라벨링으로 정한다”가 선택이 아니라 필수임이 확인됐다.
+      색을 버리지 않는 해시도 함께 검토한다.</div></div>
+</section>
+
+<section>
+  <div class="shead"><h2>4주 순서</h2><span class="tag">앞 주차가 뒤 주차의 입력</span></div>
+  <div class="weeks">
+    <div class="week"><div class="no">1주차</div><div class="body">
+      <h3>캡처 코어를 실사이트에서 세운다</h3>
+      <ul>
+        <li>벤치마크 하네스 재작성 — 7개 사이트 × 4개 모드</li>
+        <li>0주차 수치(기존 61.2% / 스트립 0.0%) 재현 확인</li>
+        <li>쿠키 배너 · 인증 페이지 처리 방침 결정</li>
+        <li>벤치 대상 교체 — stripe · notion은 변별력 0</li>
+      </ul>
+      <div class="accept">수용 기준 — 7개 사이트 스트립 실패율 <b>0.0% 재현</b>, poscoflow · studioxlab 회귀 없음</div>
+    </div></div>
+    <div class="week"><div class="no">2주차</div><div class="body">
+      <h3>판정과 재캡처</h3>
+      <ul>
+        <li><b>라벨링셋 재구축</b> — 평평비율 정의와 임계값을 동시에 보정 (공백 A)</li>
+        <li>별도 검증셋으로 재측정 — 같은 데이터로 잰 60%는 낙관적이다</li>
+        <li>중복 임계값 확정 (공백 B)</li>
+        <li>비전 판정 + 실패 구간만 재촬영해 병합</li>
+      </ul>
+      <div class="accept">수용 기준 — 검증셋 자동 판정 오류 <b>0건</b>, 자동 처리 비율 실측치 확보</div>
+    </div></div>
+    <div class="week"><div class="no">3주차</div><div class="body">
+      <h3>출력을 실무에 투입</h3>
+      <ul>
+        <li>IMG / ZIP / PDF 출력 완성, 고해상도 PDF 용량 최적화</li>
+        <li>팀 내부 실사용 3건 이상, 사람이 손보정한 횟수를 기록</li>
+      </ul>
+      <div class="accept">수용 기준 — 실사용 3건에서 수작업 보정 <b>0회</b></div>
+    </div></div>
+    <div class="week"><div class="no">4주차</div><div class="body">
+      <h3>인터페이스</h3>
+      <ul><li>URL 입력 → 진행률 → 다운로드. 기획안의 “URL 삽입만으로”를 실제 화면으로</li></ul>
+    </div></div>
+    <div class="week"><div class="no">이후</div><div class="body">
+      <h3>피그마 연동</h3>
+      <ul><li>캡처 과정에서 이미 섹션 구조를 해석하고 있다. 그 해석 결과를 레이어로 내보내면
+        산출물이 편집 가능한 재료가 된다 — 기획안의 확장성 항목</li></ul>
+    </div></div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><h2>데이터 계약</h2><span class="tag">단계를 잇는 것</span></div>
+  <p>한 번 실행하면 <code>manifest.json</code> 하나로 전 단계가 이어진다.
+    <code>verdict</code>가 계약의 핵심이다 — 게이트가 <code>defer_to_ai</code>로 넘긴 것만
+    비전 모델이 보고, <code>fail</code>로 확정된 것만 재캡처가 다시 찍는다.</p>
+<pre>{
+  "url": "https://...",
+  "viewport": [1440, 900],
+  "prepare": { "ready": true, "timed_out": false, "page_height": 9000 },
+  "fixed_elements": [{ "top": 6300, "bottom": 8100, "overlay": false }],
+  "sections": [
+    { "index": 0, "scroll_y": 0,
+      "metrics": { "variance": 5718.03, "flat_ratio": 0.7802 },
+      "verdict": "pass | fail | defer_to_ai", "duplicate_of": null }
+  ],
+  "gate": { "total": 10, "auto": 0, "deferred": 10, "auto_ratio": 0.0 },
+  "duplicates": 6
+}</pre>
+</section>
+
+<section>
+  <div class="shead"><h2>AI 판정 비용</h2><span class="tag">제약이 아니다</span></div>
+  <div class="scroller"><table>
+    <thead><tr><th>단위</th><th>산정</th><th>비용</th></tr></thead>
+    <tbody>
+      <tr><td>섹션 이미지 1장</td><td class="mono">1440×900 ≈ 1,700 토큰</td><td class="mono">$0.009</td></tr>
+      <tr><td>페이지 1개</td><td class="mono">20구간 × 40% 위임 = 8장</td><td class="mono">$0.07</td></tr>
+      <tr><td>월 100페이지</td><td class="mono">—</td><td class="mono">$10 미만</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">게이트가 이미 쉬운 건 다 걸러낸 뒤라 <b>AI에 넘어가는 건 전부 애매한 것들</b>이다.
+    판정 품질을 우선해 가장 정확한 모델로 시작하고, 2주차 검증셋에서 모델별 정확도를 비교한 뒤
+    더 싼 모델로 내릴지 정한다.</p>
+</section>
+
+<section>
+  <div class="shead"><h2>결정이 필요한 것</h2><span class="tag">사람이 정해야 함</span></div>
+  <ol class="decide">
+    <li><b>최종 배포 형태</b> — CLI로 충분한가, 4주차 웹 UI까지 갈 것인가</li>
+    <li><b>쿠키 배너 처리</b> — 자동 동의 클릭까지 할 것인가, 범위 밖으로 둘 것인가</li>
+    <li><b>라벨링 담당과 분량</b> — 2주차 최우선 작업이고 사람 손이 필요하다</li>
+    <li><b>벤치마크 교체 사이트</b> — stripe · notion 대신 어떤 실무 사이트를 넣을 것인가</li>
+  </ol>
+  <p class="note">개발 환경 주의 — 원격 세션에서는 조직 egress 정책이 외부 호스트 접속을 막는다.
+    Chromium 기동과 로컬 픽스처 캡처는 정상 동작한다. 실사이트 벤치마크와 개발은 로컬 PC에서,
+    픽스처 회귀 테스트는 어디서든.</p>
+</section>
+
+<footer>작성 2026-08-25 · 회귀 11/11 통과 · Chromium 1194 · 뷰포트 1440×900 · 담당 장수연 · 정지원</footer>
+</div>
