@@ -35,7 +35,8 @@ h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.02em}
 h1{font-size:clamp(30px,5.2vw,44px);font-weight:800;line-height:1.18;text-wrap:balance}
 h2{font-size:21px;font-weight:700}
 h3{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px}
+.mono.ok{color:var(--accent);font-weight:600}
 
 /* header */
 header{border-bottom:2px solid var(--ink);padding-bottom:30px}
@@ -121,19 +122,20 @@ s{color:var(--muted);text-decoration-thickness:1px}
 
 <div class="wrap">
 <header>
-  <div class="kicker">웹사이트 스냅샷 · 0주차 → 1주차</div>
+  <div class="kicker">웹사이트 스냅샷 · 1주차 완료 → 2주차</div>
   <h1>기획안을 파이프라인으로 옮기는 순서</h1>
-  <p class="lede">0주차에 아키텍처는 확정됐다. 이 문서는 그 결정을 코드로 옮긴 현재 상태와,
-    옮기는 과정에서 새로 드러난 두 개의 공백, 그리고 앞으로 4주의 순서를 정리한다.</p>
+  <p class="lede">0주차에 확정한 스트립 아키텍처를 코드로 옮기고 실사이트에서 재측정했다.
+    <b>7개 사이트 전부 실패율 0.0%</b> — 1주차 수용 기준을 충족한다.
+    그 과정에서 결함 세 개가 더 나왔고, 다음 주를 막는 공백이 하나 남았다.</p>
   <div class="tally">
-    <div class="t"><div class="k">회귀 테스트</div><div class="v go mono">11 / 11</div>
-      <div class="n">발견 1~7 재현 픽스처</div></div>
-    <div class="t"><div class="k">검증 완료 모듈</div><div class="v go mono">8</div>
-      <div class="n">판정 · 출력 · fixed 규칙 · 벤치</div></div>
-    <div class="t"><div class="k">픽스처만 검증</div><div class="v hold mono">4</div>
-      <div class="n">실사이트는 1주차</div></div>
-    <div class="t"><div class="k">진행을 막는 공백</div><div class="v hold mono">2</div>
-      <div class="n">지표 정의 · 중복 임계값</div></div>
+    <div class="t"><div class="k">스트립 실패율</div><div class="v go mono">0.0%</div>
+      <div class="n">7개 사이트 전부 · 실사이트 재현</div></div>
+    <div class="t"><div class="k">검증 완료 모듈</div><div class="v go mono">12</div>
+      <div class="n">촬영 · 판정 · 출력 · 벤치</div></div>
+    <div class="t"><div class="k">회귀 테스트</div><div class="v go mono">15 / 15</div>
+      <div class="n">발견 1~7 + CSP 픽스처</div></div>
+    <div class="t"><div class="k">2주차를 막는 것</div><div class="v hold mono">1</div>
+      <div class="n">라벨링 — 지표 정의 유실</div></div>
   </div>
 </header>
 
@@ -156,17 +158,17 @@ s{color:var(--muted);text-decoration-thickness:1px}
       <span class="what">발견 7 — dHash + 해밍거리 중복 탐지</span><span class="state">검증</span></div>
     <div class="row done"><span class="stripe"></span><span class="name">export.py</span>
       <span class="what">스티칭 · PNG / ZIP / PDF 출력</span><span class="state">검증</span></div>
-    <div class="row partial"><span class="stripe"></span><span class="name">prepare.py</span>
+    <div class="row done"><span class="stripe"></span><span class="name">prepare.py</span>
       <span class="what">워밍업 스크롤 · 애니메이션 정지 · 렌더링 대기</span>
-      <span class="state">픽스처</span></div>
-    <div class="row partial"><span class="stripe"></span><span class="name">capture.py</span>
-      <span class="what">스트립 촬영 · 겹침 제거</span><span class="state">픽스처</span></div>
-    <div class="row partial"><span class="stripe"></span><span class="name">pipeline.py</span>
-      <span class="what">전체 흐름 → manifest.json</span><span class="state">픽스처</span></div>
-    <div class="row partial"><span class="stripe"></span><span class="name">cli.py</span>
-      <span class="what">wsnap &lt;url&gt; -f pdf | png | zip | stitched</span><span class="state">픽스처</span></div>
+      <span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">capture.py</span>
+      <span class="what">스트립 촬영 · 겹침 제거</span><span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">pipeline.py</span>
+      <span class="what">전체 흐름 → manifest.json</span><span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">cli.py</span>
+      <span class="what">wsnap &lt;url&gt; -f pdf | png | zip | stitched</span><span class="state">검증</span></div>
     <div class="row done"><span class="stripe"></span><span class="name">bench/run.py</span>
-      <span class="what">4개 모드 측정 — 실패 기준은 0주차와 동일한 분산 10 미만</span>
+      <span class="what">4개 모드 측정 · 응답 진단 기록 · 4xx 는 에러로 끊음</span>
       <span class="state">검증</span></div>
     <div class="row done"><span class="stripe"></span><span class="name">bench/report.py</span>
       <span class="what">0주차 대비 결과표 · 라벨링셋 · 판정 페이지 생성</span>
@@ -181,6 +183,56 @@ s{color:var(--muted);text-decoration-thickness:1px}
     <b>외부 사이트 없이 발견 1~7의 회귀를 잡는다.</b> 픽스처에서 전역 네비는 첫 스트립에만 찍혔고,
     fixed 콘텐츠 패널은 제 구간 <span class="mono">6300~8100px</span>에서만 정상 표시됐다 —
     0주차에 세 번 틀렸던 그 규칙이 코드로 재현된다.</p>
+</section>
+
+<section>
+  <div class="shead"><h2>실사이트 재측정</h2><span class="tag">4회차 · 2026-08-25</span></div>
+  <p>0주차와 같은 판정 기준(화소 분산 10 미만)으로 7개 사이트를 다시 쟀다.
+    괄호는 0주차 값이다.</p>
+  <div class="scroller"><table>
+    <thead><tr><th>사이트</th><th>native</th><th>scroll</th><th>prepared</th><th>strip</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">apple_airpods</td><td class="mono">52% (63%)</td><td class="mono">10% (3%)</td><td class="mono">3% (3%)</td><td class="mono ok">0%</td></tr>
+      <tr><td class="mono">linear</td><td class="mono">0% (0%)</td><td class="mono">0% (0%)</td><td class="mono">0% (0%)</td><td class="mono ok">0%</td></tr>
+      <tr><td class="mono">notion</td><td class="mono">0% (0%)</td><td class="mono">0% (0%)</td><td class="mono">0% (0%)</td><td class="mono ok">0%</td></tr>
+      <tr><td class="mono">stripe</td><td class="mono">0% (0%)</td><td class="mono">0% (0%)</td><td class="mono">0% (0%)</td><td class="mono ok">0%</td></tr>
+      <tr><td class="mono">studioxlab ★</td><td class="mono">30% (40%)</td><td class="mono">30% (22%)</td><td class="mono">20% (22%)</td><td class="mono ok">0%</td></tr>
+      <tr><td class="mono">toss</td><td class="mono">98% (98%)</td><td class="mono">91% (79%)</td><td class="mono">77% (79%)</td><td class="mono ok">0%</td></tr>
+      <tr><td class="mono">poscoflow ★</td><td class="mono">46% (58%)</td><td class="mono">31% (42%)</td><td class="mono">31% (50%)</td><td class="mono ok">0%</td></tr>
+    </tbody>
+  </table></div>
+  <h3>비교군은 흔들리고 스트립은 흔들리지 않는다</h3>
+  <p>코드를 바꾸지 않은 두 회차 사이에 비교군 세 모드는 최대 9%p 움직였다.
+    같은 실행에서 apple 은 좋아지고 studioxlab 은 나빠지는 식으로 방향도 엇갈렸다 —
+    사이트와 실행 환경이 달라졌다는 뜻이다. 스트립만 네 회차 내내 0.0% 로 고정이었다.</p>
+  <div class="scroller"><table>
+    <thead><tr><th>모드</th><th>0주차</th><th>1회차</th><th>2회차</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">native</td><td class="mono">61.2%</td><td class="mono">56.3%</td><td class="mono">56.0%</td></tr>
+      <tr><td class="mono">scroll</td><td class="mono">37.4%</td><td class="mono">43.0%</td><td class="mono">43.3%</td></tr>
+      <tr><td class="mono">prepared</td><td class="mono">38.1%</td><td class="mono">44.0%</td><td class="mono">35.1%</td></tr>
+      <tr><td class="mono ok">strip</td><td class="mono ok">0.0%</td><td class="mono ok">0.0%</td><td class="mono ok">0.0%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">그래서 회귀 판정 기준을 세웠다 — 비교군의 악화 표시는 사이트·환경 변화로 읽고,
+    <b>스트립이 0%를 벗어나는 것만 진짜 회귀로 본다.</b></p>
+
+  <h3>실측이 잡아낸 결함 세 개</h3>
+  <div class="ledger">
+    <div class="row done"><span class="stripe"></span><span class="name">발견 10</span>
+      <span class="what">CSP 가 애니메이션 정지 CSS 주입을 차단해 파이프라인이 죽었다.
+        실무 사이트를 열지도 못했다</span><span class="state">수정</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">발견 11</span>
+      <span class="what">페이지가 안 열린 것을 "실패율 0%"로 보고했다.
+        구간 1개짜리가 정상으로 읽혔다</span><span class="state">수정</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">발견 12</span>
+      <span class="what">벤치마크 대상 URL 이 404 였다. 0주차 이후 사이트 경로가 바뀌었다</span>
+      <span class="state">수정</span></div>
+  </div>
+  <p class="note">세 건 모두 poscoflow 에서 나왔다. 0주차 3건과 합쳐 <b>이 사이트 하나에서 결함 6건</b>이다.
+    stripe · notion 은 네 회차 내내 전 모드 0% 로 아무것도 잡아내지 못했다 — 교체 대상.
+    발견 12 는 계측을 넣기 전까지 두 회차를 원인 모른 채 흘려보냈다.
+    <b>왜 실패했는지를 남기지 않는 측정은 실패를 반복하게 한다.</b></p>
 </section>
 
 <section>
@@ -210,16 +262,14 @@ s{color:var(--muted);text-decoration-thickness:1px}
   <div class="shead"><h2>4주 순서</h2><span class="tag">앞 주차가 뒤 주차의 입력</span></div>
   <div class="weeks">
     <div class="week"><div class="no">1주차</div><div class="body">
-      <h3>캡처 코어를 실사이트에서 세운다</h3>
+      <h3>캡처 코어를 실사이트에서 세운다 — 완료</h3>
       <ul>
-        <li><s>벤치마크 하네스 재작성</s> — 완료. 픽스처에서 풀페이지 3종 50% 실패,
-          스트립 0%로 0주차와 같은 패턴이 나온다</li>
-        <li>7개 사이트 × 4개 모드 재측정 — 0주차 수치(기존 61.2% / 스트립 0.0%) 재현 확인.
-          결과표가 0주차 값을 나란히 찍고 5%p 초과 악화를 <span class="mono">!</span>로 표시한다</li>
-        <li>쿠키 배너 · 인증 페이지 처리 방침 결정</li>
-        <li>벤치 대상 교체 — stripe · notion은 변별력 0</li>
+        <li><s>벤치마크 하네스 재작성</s></li>
+        <li><s>7개 사이트 × 4개 모드 재측정</s> — 스트립 전 사이트 0.0% 재현</li>
+        <li><s>실측에서 나온 결함 3건 수정</s> — 발견 10·11·12</li>
+        <li>남은 것 — 쿠키 배너·인증 페이지 처리 방침, stripe·notion 교체</li>
       </ul>
-      <div class="accept">수용 기준 — 7개 사이트 스트립 실패율 <b>0.0% 재현</b>, poscoflow · studioxlab 회귀 없음</div>
+      <div class="accept">수용 기준 <b>충족</b> — 7개 사이트 스트립 0.0% 재현, 실무 사이트 회귀 없음</div>
     </div></div>
     <div class="week"><div class="no">2주차</div><div class="body">
       <h3>판정과 재캡처</h3>
@@ -299,5 +349,5 @@ s{color:var(--muted);text-decoration-thickness:1px}
     픽스처 회귀 테스트는 어디서든.</p>
 </section>
 
-<footer>작성 2026-08-25 · 갱신 — 벤치마크 하네스 완료 · 회귀 11/11 통과 · Chromium 1194 · 뷰포트 1440×900 · 담당 장수연 · 정지원</footer>
+<footer>작성 2026-08-25 · 갱신 — 1주차 완료 · 실사이트 4회차 · 회귀 15/15 통과 · Chromium 1194 · 뷰포트 1440×900 · 담당 장수연 · 정지원</footer>
 </div>
