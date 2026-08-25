@@ -131,41 +131,83 @@ def table(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def build_label_set(raw_dir: Path, out_dir: Path, size: int) -> list[dict]:
-    """라벨링 대상을 고른다.
+def parse_name(path: Path) -> tuple[str, str, int]:
+    """dataset/raw 파일명 `{site}__{mode}__{index}.png` 를 분해한다."""
+    site, mode, idx = path.stem.split("__")
+    return site, mode, int(idx)
 
-    무작위로 뽑으면 명백히 정상인 이미지만 잔뜩 걸린다. 지표를 다시 정의하려면
-    경계에 있는 이미지가 필요하므로, 분산 순으로 줄을 세운 뒤 균등 간격으로 뽑아
-    쉬운 것부터 애매한 것까지 고르게 담는다.
+
+def build_label_set(raw_dir: Path, out_dir: Path, size: int) -> list[dict]:
+    """라벨링 대상과 **기준본**을 함께 고른다.
+
+    조각 하나만 보여주면 "여기에 원래 뭐가 있어야 하는가"를 알 수 없어 사람이
+    판단할 수 없다. 그래서 같은 사이트·같은 구간의 **스트립 캡처를 기준본으로
+    나란히 붙인다.** 스트립은 네 회차 내내 실패율 0% 였으므로 정답지로 쓸 수 있다
+    (docs/03-benchmark-log.md).
+
+    대상 고르기: 무작위로 뽑으면 명백히 정상인 이미지만 잔뜩 걸린다. 지표를 다시
+    정의하려면 경계에 있는 이미지가 필요하므로, 분산 순으로 줄을 세운 뒤 균등
+    간격으로 뽑아 쉬운 것부터 애매한 것까지 고르게 담는다.
     """
     files = sorted(raw_dir.glob("*.png"))
     if not files:
         raise SystemExit(f"섹션 이미지가 없습니다: {raw_dir} (먼저 bench/run.py 실행)")
 
     scored = []
-    for p in files:
-        m = measure(Image.open(p))
-        scored.append({"file": p, "variance": m.variance, "flat_ratio": m.flat_ratio})
+    for f in files:
+        try:
+            site, mode, idx = parse_name(f)
+        except ValueError:
+            continue
+        m = measure(Image.open(f))
+        scored.append({
+            "file": f, "site": site, "mode": mode, "section": idx,
+            "variance": m.variance, "flat_ratio": m.flat_ratio,
+        })
     scored.sort(key=lambda s: s["variance"])
 
     step = max(1, len(scored) // size)
     picked = scored[::step][:size]
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob("*.png"):
-        old.unlink()
+    for stale in out_dir.glob("*.png"):
+        stale.unlink()
+
+    def copy_in(src: Path, name: str) -> str:
+        shutil.copy2(src, out_dir / name)
+        return name
 
     items = []
     for i, s in enumerate(picked):
-        dest = out_dir / f"{i:03d}__{s['file'].name}"
-        shutil.copy2(s["file"], dest)
-        items.append({
+        entry = {
             "index": i,
-            "file": dest.name,
+            "file": copy_in(s["file"], f"{i:03d}_대상_{s['file'].name}"),
+            "site": s["site"],
+            "mode": s["mode"],
+            "section": s["section"],
             "source": s["file"].name,
             "variance": round(s["variance"], 2),
             "flat_ratio": round(s["flat_ratio"], 4),
-        })
+            "ref": None,
+            "ref_note": "",
+            "context": [],
+        }
+
+        ref = raw_dir / f"{s['site']}__strip__{s['section']:03d}.png"
+        if s["mode"] != "strip" and ref.exists():
+            entry["ref"] = copy_in(ref, f"{i:03d}_기준_{ref.name}")
+        elif s["mode"] == "strip":
+            # 대상이 곧 기준본이다. 대신 앞뒤 구간을 붙여 문맥을 준다.
+            entry["ref_note"] = "이 이미지가 기준본입니다 — 앞뒤 구간과 견줘 판단하세요"
+            for off, tag in ((-1, "이전"), (1, "다음")):
+                nb = raw_dir / f"{s['site']}__strip__{s['section'] + off:03d}.png"
+                if nb.exists():
+                    entry["context"].append(
+                        {"label": tag, "file": copy_in(nb, f"{i:03d}_{tag}_{nb.name}")})
+        else:
+            entry["ref_note"] = "기준본 없음 — 스트립 캡처가 이 구간에 없습니다"
+
+        items.append(entry)
     (out_dir / "items.json").write_text(
         json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
     # 데이터를 페이지에 심는다. fetch 를 쓰면 file:// 에서 CORS 로 막혀
@@ -178,53 +220,130 @@ def build_label_set(raw_dir: Path, out_dir: Path, size: int) -> list[dict]:
 
 LABEL_HTML = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <title>섹션 라벨링</title><style>
- body{margin:0;font:15px/1.6 system-ui,sans-serif;background:#101418;color:#e8edf2}
- header{position:sticky;top:0;background:#101418;padding:14px 20px;display:flex;
-   gap:18px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #29323a;z-index:5}
- b{font-variant-numeric:tabular-nums}
- button{font:inherit;padding:7px 16px;border:1px solid #3a444d;background:#1a2129;
-   color:#e8edf2;cursor:pointer;border-radius:3px}
- button:hover{border-color:#6aa9ff}
- .ok{border-color:#2f7d52} .bad{border-color:#a33}
- main{padding:20px;display:flex;flex-direction:column;gap:10px;align-items:center}
- img{max-width:min(1100px,96vw);border:1px solid #29323a;background:#fff}
- .meta{font-family:ui-monospace,monospace;font-size:12px;color:#8d9aa6}
- .done{color:#5fc08a}
+ :root{--bg:#0F1418;--card:#161D22;--line:#2A343B;--ink:#E7EDF2;--dim:#8FA0AC;
+       --ok:#4FBF8F;--bad:#E06B62;--accent:#6AA9FF}
+ *{box-sizing:border-box}
+ body{margin:0;font:15px/1.6 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+ header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);
+   padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;z-index:9}
+ .pos{font:600 15px/1 ui-monospace,monospace;font-variant-numeric:tabular-nums;min-width:74px}
+ button{font:inherit;padding:7px 15px;border:1px solid var(--line);background:var(--card);
+   color:var(--ink);cursor:pointer;border-radius:4px}
+ button:hover{border-color:var(--accent)}
+ .ok{border-color:#2F7D52} .ok:hover{border-color:var(--ok)}
+ .bad{border-color:#8C3A33} .bad:hover{border-color:var(--bad)}
+ .stat{margin-left:auto;font:12px ui-monospace,monospace;color:var(--dim)}
+ main{padding:18px 20px 60px;display:flex;flex-direction:column;gap:14px}
+ .meta{font:12.5px ui-monospace,monospace;color:var(--dim);display:flex;gap:16px;flex-wrap:wrap}
+ .meta b{color:var(--ink);font-weight:600}
+ .verdict{font-weight:600}
+ .verdict.pass{color:var(--ok)} .verdict.fail{color:var(--bad)}
+ .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+ @media (max-width:900px){.pair{grid-template-columns:1fr}}
+ figure{margin:0;display:flex;flex-direction:column;gap:7px}
+ figcaption{font:11px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;
+   color:var(--dim)}
+ .frame{background:#fff;border:1px solid var(--line);border-radius:4px;overflow:hidden;
+   max-height:70vh;display:flex}
+ .frame.zoom{max-height:none;overflow:auto}
+ .frame img{width:100%;height:auto;display:block;cursor:zoom-in}
+ .frame.zoom img{width:auto;max-width:none;cursor:zoom-out}
+ .empty{background:var(--card);border:1px dashed var(--line);border-radius:4px;padding:26px;
+   color:var(--dim);font-size:13.5px;text-align:center;line-height:1.7}
+ .ctx{display:flex;gap:12px;flex-wrap:wrap}
+ .ctx figure{flex:1 1 220px}
+ .ctx .frame{max-height:200px}
+ .help{font-size:12.5px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+ kbd{font:11px ui-monospace,monospace;background:var(--card);border:1px solid var(--line);
+   border-radius:3px;padding:1px 6px}
 </style></head><body>
 <header>
-  <b id="pos">0 / 0</b>
+  <span class="pos" id="pos">0 / 0</span>
   <button class="ok" onclick="mark('pass')">정상 (1)</button>
   <button class="bad" onclick="mark('fail')">실패 (2)</button>
-  <button onclick="back()">이전 (←)</button>
+  <button onclick="step(-1)">← 이전</button>
+  <button onclick="step(1)">다음 →</button>
   <button onclick="save()">JSON 내려받기</button>
-  <span class="meta" id="stat"></span>
+  <span class="stat" id="stat"></span>
 </header>
-<main><div class="meta" id="meta"></div><img id="img" alt=""></main>
+<main>
+  <div class="meta" id="meta"></div>
+  <div class="pair">
+    <figure><figcaption>판정 대상</figcaption>
+      <div class="frame" onclick="this.classList.toggle('zoom')"><img id="cand" alt="판정 대상"></div></figure>
+    <figure><figcaption id="refcap">기준본 · 스트립 캡처</figcaption>
+      <div id="refbox"></div></figure>
+  </div>
+  <div class="ctx" id="ctx"></div>
+  <p class="help">같은 구간을 스트립 방식으로 찍은 것이 <b>기준본</b>입니다. 스트립은 벤치마크
+    네 회차 내내 실패율 0%라 정답지로 씁니다. 왼쪽이 오른쪽에 견줘 <b>비어 있거나 깨졌으면
+    실패</b>, 같은 내용이 다 있으면 정상입니다. 이미지를 클릭하면 원본 크기로 확대됩니다.
+    <kbd>1</kbd> 정상 · <kbd>2</kbd> 실패 · <kbd>←</kbd> <kbd>→</kbd> 이동</p>
+</main>
 <script>
 const items=__ITEMS__;
 let i=0, labels={};
 try{ labels=JSON.parse(localStorage.getItem('wsnap_labels')||'{}') }catch(e){}
-addEventListener('DOMContentLoaded',show);
-function show(){ if(!items.length)return;
-  const it=items[i]; document.getElementById('img').src=it.file;
+
+function show(){
+  if(!items.length) return;
+  const it=items[i];
+  document.getElementById('cand').src=it.file;
   document.getElementById('pos').textContent=(i+1)+' / '+items.length;
-  document.getElementById('meta').textContent=
-    it.source+'  ·  variance '+it.variance+'  ·  flat '+it.flat_ratio+
-    (labels[it.file]?'  ·  '+labels[it.file]:'');
+
+  const v=labels[it.file];
+  document.getElementById('meta').innerHTML=
+    '<span>사이트 <b>'+it.site+'</b></span>'+
+    '<span>방식 <b>'+it.mode+'</b></span>'+
+    '<span>구간 <b>'+it.section+'</b></span>'+
+    '<span>variance <b>'+it.variance+'</b></span>'+
+    '<span>flat <b>'+it.flat_ratio+'</b></span>'+
+    (v?'<span class="verdict '+v+'">'+(v==='pass'?'정상':'실패')+'</span>':'');
+
+  const box=document.getElementById('refbox');
+  const cap=document.getElementById('refcap');
+  if(it.ref){
+    cap.textContent='기준본 · 스트립 캡처';
+    box.className='frame';
+    box.onclick=function(){this.classList.toggle('zoom')};
+    box.innerHTML='<img src="'+it.ref+'" alt="기준본">';
+  } else {
+    cap.textContent='기준본';
+    box.className='empty'; box.onclick=null;
+    box.textContent=it.ref_note||'기준본 없음';
+  }
+
+  const ctx=document.getElementById('ctx');
+  ctx.innerHTML=(it.context||[]).map(c=>
+    '<figure><figcaption>'+c.label+' 구간</figcaption>'+
+    '<div class="frame"><img src="'+c.file+'" alt="'+c.label+' 구간"></div></figure>').join('');
+
   const n=Object.keys(labels).length;
-  const f=Object.values(labels).filter(v=>v==='fail').length;
-  document.getElementById('stat').textContent='라벨 '+n+'/'+items.length+' · 실패 '+f+' · 정상 '+(n-f);
+  const f=Object.values(labels).filter(x=>x==='fail').length;
+  document.getElementById('stat').textContent=
+    '라벨 '+n+'/'+items.length+' · 실패 '+f+' · 정상 '+(n-f);
 }
-function mark(v){ if(!items.length)return; labels[items[i].file]=v;
+function mark(v){
+  if(!items.length) return;
+  labels[items[i].file]=v;
   try{ localStorage.setItem('wsnap_labels',JSON.stringify(labels)) }catch(e){}
-  if(i<items.length-1)i++; show(); }
-function back(){ if(i>0)i--; show(); }
-function save(){ const rows=items.map(it=>({...it,label:labels[it.file]||null}));
+  if(i<items.length-1) i++;
+  show();
+}
+function step(d){ i=Math.min(items.length-1,Math.max(0,i+d)); show(); }
+function save(){
+  const rows=items.map(it=>({...it,label:labels[it.file]||null}));
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));
-  a.download='labels.json'; a.click(); }
-addEventListener('keydown',e=>{ if(e.key==='1')mark('pass'); if(e.key==='2')mark('fail');
-  if(e.key==='ArrowLeft')back(); if(e.key==='ArrowRight'&&i<items.length-1){i++;show()} });
+  a.download='labels.json'; a.click();
+}
+addEventListener('keydown',e=>{
+  if(e.key==='1') mark('pass');
+  else if(e.key==='2') mark('fail');
+  else if(e.key==='ArrowLeft') step(-1);
+  else if(e.key==='ArrowRight') step(1);
+});
+addEventListener('DOMContentLoaded',show);
 </script></body></html>
 """
 
