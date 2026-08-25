@@ -137,7 +137,11 @@ def build_label_set(raw_dir: Path, out_dir: Path, size: int) -> list[dict]:
         })
     (out_dir / "items.json").write_text(
         json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
-    (out_dir / "label.html").write_text(LABEL_HTML, encoding="utf-8")
+    # 데이터를 페이지에 심는다. fetch 를 쓰면 file:// 에서 CORS 로 막혀
+    # 라벨링하는 사람이 로컬 서버를 띄워야 한다. 더블클릭으로 열려야 한다.
+    embedded = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
+    (out_dir / "label.html").write_text(
+        LABEL_HTML.replace("__ITEMS__", embedded), encoding="utf-8")
     return items
 
 
@@ -166,8 +170,10 @@ LABEL_HTML = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
 </header>
 <main><div class="meta" id="meta"></div><img id="img" alt=""></main>
 <script>
-let items=[], i=0, labels=JSON.parse(localStorage.getItem('wsnap_labels')||'{}');
-fetch('items.json').then(r=>r.json()).then(d=>{items=d;show()});
+const items=__ITEMS__;
+let i=0, labels={};
+try{ labels=JSON.parse(localStorage.getItem('wsnap_labels')||'{}') }catch(e){}
+addEventListener('DOMContentLoaded',show);
 function show(){ if(!items.length)return;
   const it=items[i]; document.getElementById('img').src=it.file;
   document.getElementById('pos').textContent=(i+1)+' / '+items.length;
@@ -179,7 +185,7 @@ function show(){ if(!items.length)return;
   document.getElementById('stat').textContent='라벨 '+n+'/'+items.length+' · 실패 '+f+' · 정상 '+(n-f);
 }
 function mark(v){ if(!items.length)return; labels[items[i].file]=v;
-  localStorage.setItem('wsnap_labels',JSON.stringify(labels));
+  try{ localStorage.setItem('wsnap_labels',JSON.stringify(labels)) }catch(e){}
   if(i<items.length-1)i++; show(); }
 function back(){ if(i>0)i--; show(); }
 function save(){ const rows=items.map(it=>({...it,label:labels[it.file]||null}));
@@ -212,7 +218,8 @@ def main(argv: list[str] | None = None) -> int:
         v = [i["variance"] for i in items]
         print(f"\n라벨링셋 {len(items)}장 → {args.label_dir}")
         print(f"  분산 범위 {min(v):.1f} ~ {max(v):.1f} (경계 구간이 고르게 담기도록 균등 추출)")
-        print(f"  판정 페이지: {Path(args.label_dir) / 'label.html'} 를 브라우저로 열어 1/2 키로 라벨링")
+        print(f"  판정 페이지: {Path(args.label_dir) / 'label.html'}")
+        print("  파일을 더블클릭해 브라우저로 열고 1(정상)/2(실패) 키로 라벨링하세요. 서버 불필요")
     return 0
 
 

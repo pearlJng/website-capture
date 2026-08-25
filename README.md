@@ -16,6 +16,7 @@ PYTHONPATH=src ./.venv/bin/python -m wsnap.cli <URL> -f pdf    # 캡처
 PYTHONPATH=src ./.venv/bin/python bench/run.py                 # 7개 사이트 x 4개 모드 측정
 PYTHONPATH=src ./.venv/bin/python bench/run.py --fixture       # 하네스만 점검 (네트워크 불필요)
 PYTHONPATH=src ./.venv/bin/python bench/report.py              # 결과표 + 라벨링셋 생성
+#   → dataset/label/label.html 을 더블클릭해 1(정상)/2(실패) 키로 라벨링
 ```
 
 > 원격 세션(Claude Code on the web)에서는 외부 사이트 접속이 egress 정책에 막힌다.
