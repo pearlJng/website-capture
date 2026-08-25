@@ -109,6 +109,7 @@ ol.decide b{font-family:var(--display);font-weight:700}
 footer{font-family:var(--mono);font-size:11px;color:var(--muted);
   border-top:1px solid var(--line);padding-top:20px}
 a{color:var(--accent)}
+s{color:var(--muted);text-decoration-thickness:1px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:560px){
@@ -127,8 +128,8 @@ a{color:var(--accent)}
   <div class="tally">
     <div class="t"><div class="k">회귀 테스트</div><div class="v go mono">11 / 11</div>
       <div class="n">발견 1~7 재현 픽스처</div></div>
-    <div class="t"><div class="k">검증 완료 모듈</div><div class="v go mono">6</div>
-      <div class="n">판정 · 출력 · fixed 규칙</div></div>
+    <div class="t"><div class="k">검증 완료 모듈</div><div class="v go mono">8</div>
+      <div class="n">판정 · 출력 · fixed 규칙 · 벤치</div></div>
     <div class="t"><div class="k">픽스처만 검증</div><div class="v hold mono">4</div>
       <div class="n">실사이트는 1주차</div></div>
     <div class="t"><div class="k">진행을 막는 공백</div><div class="v hold mono">2</div>
@@ -164,6 +165,12 @@ a{color:var(--accent)}
       <span class="what">전체 흐름 → manifest.json</span><span class="state">픽스처</span></div>
     <div class="row partial"><span class="stripe"></span><span class="name">cli.py</span>
       <span class="what">wsnap &lt;url&gt; -f pdf | png | zip | stitched</span><span class="state">픽스처</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">bench/run.py</span>
+      <span class="what">4개 모드 측정 — 실패 기준은 0주차와 동일한 분산 10 미만</span>
+      <span class="state">검증</span></div>
+    <div class="row done"><span class="stripe"></span><span class="name">bench/report.py</span>
+      <span class="what">0주차 대비 결과표 · 라벨링셋 · 판정 페이지 생성</span>
+      <span class="state">검증</span></div>
     <div class="row"><span class="stripe"></span><span class="name">vision.py</span>
       <span class="what">비전 모델 판정 — 게이트가 넘긴 구간만</span><span class="state">2주차</span></div>
     <div class="row"><span class="stripe"></span><span class="name">recapture.py</span>
@@ -205,8 +212,10 @@ a{color:var(--accent)}
     <div class="week"><div class="no">1주차</div><div class="body">
       <h3>캡처 코어를 실사이트에서 세운다</h3>
       <ul>
-        <li>벤치마크 하네스 재작성 — 7개 사이트 × 4개 모드</li>
-        <li>0주차 수치(기존 61.2% / 스트립 0.0%) 재현 확인</li>
+        <li><s>벤치마크 하네스 재작성</s> — 완료. 픽스처에서 풀페이지 3종 50% 실패,
+          스트립 0%로 0주차와 같은 패턴이 나온다</li>
+        <li>7개 사이트 × 4개 모드 재측정 — 0주차 수치(기존 61.2% / 스트립 0.0%) 재현 확인.
+          결과표가 0주차 값을 나란히 찍고 5%p 초과 악화를 <span class="mono">!</span>로 표시한다</li>
         <li>쿠키 배너 · 인증 페이지 처리 방침 결정</li>
         <li>벤치 대상 교체 — stripe · notion은 변별력 0</li>
       </ul>
@@ -215,7 +224,7 @@ a{color:var(--accent)}
     <div class="week"><div class="no">2주차</div><div class="body">
       <h3>판정과 재캡처</h3>
       <ul>
-        <li><b>라벨링셋 재구축</b> — 평평비율 정의와 임계값을 동시에 보정 (공백 A)</li>
+        <li><b>라벨링셋 재구축</b> — 분산 순 균등 추출로 경계 이미지를 담은 라벨링셋과 판정 페이지가 이미 생성된다. 사람 라벨을 받아 평평비율 정의와 임계값을 동시에 보정 (공백 A)</li>
         <li>별도 검증셋으로 재측정 — 같은 데이터로 잰 60%는 낙관적이다</li>
         <li>중복 임계값 확정 (공백 B)</li>
         <li>비전 판정 + 실패 구간만 재촬영해 병합</li>
@@ -290,5 +299,5 @@ a{color:var(--accent)}
     픽스처 회귀 테스트는 어디서든.</p>
 </section>
 
-<footer>작성 2026-08-25 · 회귀 11/11 통과 · Chromium 1194 · 뷰포트 1440×900 · 담당 장수연 · 정지원</footer>
+<footer>작성 2026-08-25 · 갱신 — 벤치마크 하네스 완료 · 회귀 11/11 통과 · Chromium 1194 · 뷰포트 1440×900 · 담당 장수연 · 정지원</footer>
 </div>
