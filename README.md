@@ -5,13 +5,27 @@ IMG/PDF로 출력하는 자동화 도구.
 
 담당: 장수연 · 정지원
 
+## 프로토타입 실행
+
 ```bash
 python3 -m venv .venv
 ./.venv/bin/pip install -r requirements.txt
 ./.venv/bin/playwright install chromium
 
+PYTHONPATH=src ./.venv/bin/python -m wsnap.web
+```
+
+브라우저로 `http://127.0.0.1:8000` 을 열고 주소를 넣으면 됩니다.
+진행률이 보이고, 끝나면 구간별 결과와 함께 PDF · 이어붙인 이미지 · ZIP 중 골라 내려받습니다.
+
+AI 판정을 쓰려면 `ANTHROPIC_API_KEY` 를 환경변수로 넣고 화면의 체크박스를 켜세요.
+키가 없으면 계산 지표만으로 검사하고 그대로 진행합니다.
+
+### 그 밖의 실행
+
+```bash
 PYTHONPATH=src ./.venv/bin/python tests/test_regression.py    # 회귀 테스트 (네트워크 불필요)
-PYTHONPATH=src ./.venv/bin/python -m wsnap.cli <URL> -f pdf    # 캡처
+PYTHONPATH=src ./.venv/bin/python -m wsnap.cli <URL> -f pdf    # 같은 일을 터미널에서
 
 PYTHONPATH=src ./.venv/bin/python bench/run.py                 # 7개 사이트 x 4개 모드 측정
 PYTHONPATH=src ./.venv/bin/python bench/run.py --fixture       # 하네스만 점검 (네트워크 불필요)
@@ -53,9 +67,13 @@ src/wsnap/
   metrics.py      기능 2 — 화소 분산 + 평평한 블록 비율
   gate.py         기능 2 — 확신 구간만 자동 판정, 나머지 AI 위임
   dedupe.py       발견 7 — dHash + 해밍거리 중복 탐지
+  vision.py       기능 2 — 비전 모델 판정 (게이트가 넘긴 구간만)
+  recapture.py    기능 2 — 실패 구간만 다시 찍어 더 나아졌을 때만 교체
   export.py       기능 3 — 스티칭, PNG/ZIP/PDF
   pipeline.py     전체 흐름 → manifest.json
   cli.py          wsnap <url> -f pdf|png|zip|stitched
+  web.py          로컬 웹 UI — URL 입력 → 진행률 → 다운로드
+  page.py         웹 UI 화면
 bench/
   sites.yaml      벤치마크 대상 (★는 실무 사이트)
   run.py          4개 모드 캡처 + 구간별 실패율 측정
@@ -71,5 +89,13 @@ tests/
 - 발견 6(fixed 규칙) 포함 **회귀 테스트 11개 통과**
 - **1주차 수용 기준 충족** — 7개 사이트 전부 스트립 실패율 0.0% 재현 (4회차까지)
 - 실측 과정에서 발견 10~12 수정 (CSP 차단 · 거짓 0% 보고 · 죽은 URL)
+- **프로토타입 동작** — 기능 1~3 전 구간이 웹 화면에서 한 바퀴 돈다
 - 다음 작업: 라벨링셋 재구축(2주차 · 공백 A 해소)
+
+### 프로토타입에서 아직 덜 된 것
+
+- **자동 판정이 0%** — 평평비율 계산 파라미터가 유실돼 모든 구간이 AI로 넘어간다 (공백 A)
+- **중복 탐지 과탐** — 해밍거리 9가 저텍스처 화면에서 서로 다른 구간을 묶는다 (공백 B)
+
+둘 다 라벨링으로 임계값을 보정해야 풀린다. 화면에는 값을 그대로 노출해 두었다.
 - 미해결: 평평비율 계산 파라미터가 라벨링셋과 함께 유실 — [구현 계획 §1](docs/02-implementation-plan.md) 참조

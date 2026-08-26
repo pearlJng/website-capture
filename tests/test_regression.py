@@ -11,6 +11,7 @@ import http.server
 import socketserver
 import sys
 import tempfile
+import time
 import threading
 from pathlib import Path
 
@@ -157,10 +158,88 @@ def test_csp_site() -> None:
         httpd.shutdown()
 
 
+def test_web() -> None:
+    """웹 UI 가 URL 입력부터 다운로드까지 한 바퀴 도는지 본다."""
+    print("웹 프로토타입")
+    import json
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+
+    from wsnap.web import Handler, Jobs
+
+    fixture = serve(ROOT / "fixture")
+    with tempfile.TemporaryDirectory() as tmp:
+        Handler.jobs = Jobs(Path(tmp))
+        Handler.cfg = CaptureConfig(executable_path=CHROMIUM)
+        app = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=app.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{app.server_address[1]}"
+
+        def call(path: str, payload: dict | None = None) -> dict:
+            data = json.dumps(payload).encode() if payload is not None else None
+            req = urllib.request.Request(
+                base + path, data=data,
+                headers={"Content-Type": "application/json"} if data else {})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read())
+
+        try:
+            with urllib.request.urlopen(base + "/", timeout=10) as r:
+                page = r.read().decode()
+            check("화면이 뜬다", "웹사이트 스냅샷" in page)
+
+            try:
+                urllib.request.urlopen(urllib.request.Request(
+                    base + "/api/jobs",
+                    data=json.dumps({"url": "주소가 아님"}).encode(),
+                    headers={"Content-Type": "application/json"}), timeout=10)
+                bad_rejected = False
+            except urllib.error.HTTPError as e:
+                bad_rejected = e.code == 400
+            check("주소가 아닌 입력은 거부한다", bad_rejected)
+
+            url = f"http://127.0.0.1:{fixture.server_address[1]}/"
+            job = call("/api/jobs", {"url": url, "use_ai": False})
+            check("작업이 시작된다", job.get("status") == "running", job.get("id", ""))
+
+            state = job
+            for _ in range(240):  # 최대 2분
+                state = call("/api/jobs/" + job["id"])
+                if state["status"] != "running":
+                    break
+                time.sleep(0.5)
+            check("작업이 끝난다", state["status"] == "done", state.get("error", ""))
+            if state["status"] != "done":
+                return
+
+            sections = state["manifest"]["sections"]
+            check("구간이 여러 개 나온다", len(sections) >= 5, f"{len(sections)}개")
+            check("빈 구간 없이 끝난다",
+                  not [s for s in sections if s["verdict"] == "fail"])
+
+            with urllib.request.urlopen(
+                f"{base}/api/jobs/{job['id']}/sections/{sections[0]['file']}", timeout=20
+            ) as r:
+                first = r.read()
+            check("구간 이미지를 내려준다", first[:8] == b"\x89PNG\r\n\x1a\n", f"{len(first)}바이트")
+
+            made = call(f"/api/jobs/{job['id']}/export", {"format": "pdf"})
+            check("PDF 로 내보낸다", made.get("file", "").endswith(".pdf"), made.get("file", ""))
+            with urllib.request.urlopen(
+                f"{base}/api/jobs/{job['id']}/download?f={made['file']}", timeout=60
+            ) as r:
+                pdf = r.read()
+            check("PDF 를 내려받는다", pdf[:5] == b"%PDF-", f"{len(pdf)}바이트")
+        finally:
+            app.shutdown()
+    fixture.shutdown()
+
+
 if __name__ == "__main__":
     test_pure_functions()
     test_capture()
     test_csp_site()
+    test_web()
     print()
     if _failures:
         print(f"실패 {len(_failures)}건: {', '.join(_failures)}")
