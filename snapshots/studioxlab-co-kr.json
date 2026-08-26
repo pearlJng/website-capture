@@ -1,0 +1,184 @@
+{
+  "url": "https://www.studioxlab.co.kr/",
+  "viewport": [
+    1440,
+    900
+  ],
+  "prepare": {
+    "ready": true,
+    "timed_out": false,
+    "passes": 10,
+    "page_height": 8381,
+    "elapsed_ms": 6704
+  },
+  "fixed_elements": [
+    {
+      "tag": "div",
+      "top": 6212,
+      "bottom": 6882,
+      "overlay": false
+    },
+    {
+      "tag": "header",
+      "top": 0,
+      "bottom": 8381,
+      "overlay": true
+    },
+    {
+      "tag": "div",
+      "top": 0,
+      "bottom": 8381,
+      "overlay": true
+    }
+  ],
+  "sections": [
+    {
+      "index": 0,
+      "scroll_y": 0,
+      "file": "section_000.png",
+      "metrics": {
+        "variance": 4658.67,
+        "flat_ratio": 0.6595
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 1,
+      "scroll_y": 900,
+      "file": "section_001.png",
+      "metrics": {
+        "variance": 756.7,
+        "flat_ratio": 0.6127
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 2,
+      "scroll_y": 1800,
+      "file": "section_002.png",
+      "metrics": {
+        "variance": 760.99,
+        "flat_ratio": 0.6817
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 3,
+      "scroll_y": 2700,
+      "file": "section_003.png",
+      "metrics": {
+        "variance": 1750.56,
+        "flat_ratio": 0.6341
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 4,
+      "scroll_y": 3600,
+      "file": "section_004.png",
+      "metrics": {
+        "variance": 831.65,
+        "flat_ratio": 0.8952
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 5,
+      "scroll_y": 4500,
+      "file": "section_005.png",
+      "metrics": {
+        "variance": 2185.06,
+        "flat_ratio": 0.6429
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 6,
+      "scroll_y": 5400,
+      "file": "section_006.png",
+      "metrics": {
+        "variance": 4010.92,
+        "flat_ratio": 0.7167
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 7,
+      "scroll_y": 6300,
+      "file": "section_007.png",
+      "metrics": {
+        "variance": 1037.84,
+        "flat_ratio": 0.7833
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 8,
+      "scroll_y": 7200,
+      "file": "section_008.png",
+      "metrics": {
+        "variance": 1897.16,
+        "flat_ratio": 0.7524
+      },
+      "verdict": "defer_to_ai",
+      "decided_by": "미판정",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    },
+    {
+      "index": 9,
+      "scroll_y": 7481,
+      "file": "section_009.png",
+      "metrics": {
+        "variance": 11727.17,
+        "flat_ratio": 0.3917
+      },
+      "verdict": "pass",
+      "decided_by": "gate",
+      "duplicate_of": null,
+      "recaptured": false,
+      "ai": null
+    }
+  ],
+  "gate": {
+    "total": 10,
+    "auto": 1,
+    "deferred": 9,
+    "auto_ratio": 0.1
+  },
+  "duplicates": 0,
+  "ai_used": false
+}
