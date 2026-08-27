@@ -54,6 +54,7 @@ GitHub **Actions 탭 → 벤치마크 → Run workflow** 버튼을 누르면 끝
 | [docs/01-week0-benchmark.md](docs/01-week0-benchmark.md) | 0주차 실측 — 캡처 방식 4종 실패율, 발견 9건, 결정사항 |
 | [docs/02-implementation-plan.md](docs/02-implementation-plan.md) | 구현 계획 — 주차별 로드맵, 데이터 계약, 리스크, 결정 필요 항목 |
 | [docs/03-benchmark-log.md](docs/03-benchmark-log.md) | 벤치마크 실행 기록 — 회차별 결과와 발견 |
+| [docs/04-interaction-taxonomy.md](docs/04-interaction-taxonomy.md) | 인터랙션 유형 분류 — 사이트가 캡처를 깨뜨리는 네 가지 방식 |
 | [docs/artifact/](docs/artifact/) | 리포트 아티팩트 원본 — 0주차 실측(스크린샷 포함) · 구현 로드맵 |
 
 ## 구조
@@ -69,6 +70,8 @@ src/wsnap/
   dedupe.py       발견 7 — dHash + 해밍거리 중복 탐지
   vision.py       기능 2 — 비전 모델 판정 (게이트가 넘긴 구간만)
   recapture.py    기능 2 — 실패 구간만 다시 찍어 더 나아졌을 때만 교체
+  probe.py        인터랙션 지표 측정 (페이지를 바꾸지 않는다)
+  classify.py     지표 → 유형·난이도
   export.py       기능 3 — 스티칭, PNG/ZIP/PDF
   pipeline.py     전체 흐름 → manifest.json
   cli.py          wsnap <url> -f pdf|png|zip|stitched
@@ -78,6 +81,7 @@ bench/
   sites.yaml      벤치마크 대상 (★는 실무 사이트)
   run.py          4개 모드 캡처 + 구간별 실패율 측정
   report.py       0주차 대비 결과표 + 라벨링셋·판정 페이지 생성
+  survey.py       수상작 목록 → 인터랙션 유형 분류
 tests/
   fixture/        발견 1~7을 한 페이지에 재현한 회귀 픽스처
   test_regression.py

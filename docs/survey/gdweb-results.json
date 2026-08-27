@@ -1,0 +1,718 @@
+[
+  {
+    "url": "https://www.hwacheon.com/",
+    "status": 200,
+    "title": "GDWEB:선정작:화천",
+    "probe": {
+      "doc_height": 12200,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 13.6,
+      "sticky_count": 2,
+      "pinned_length": 2800,
+      "pinned_ratio": 0.23,
+      "fixed_count": 12,
+      "fixed_big": 2,
+      "videos": 15,
+      "bg_video": 2,
+      "canvases": 1,
+      "webgl": 0,
+      "css_anim": 0,
+      "css_transition": 178,
+      "hover_rules": 16,
+      "running_animations": 19,
+      "libs": [
+        "GSAP",
+        "Lenis",
+        "Swiper"
+      ],
+      "images": 25,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 87,
+      "hidden_before": 529,
+      "reveal_ratio": 0.164,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 8,
+      "native_total": 14,
+      "native_ratio": 0.571,
+      "strip_blank": 0,
+      "strip_total": 14,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 27.9,
+    "verdict": {
+      "primary": "pinned",
+      "primary_label": "스티키 핀형",
+      "tags": [
+        "pinned",
+        "canvas",
+        "overlay",
+        "reveal"
+      ],
+      "difficulty": 100,
+      "reasons": [
+        "sticky 컨테이너가 문서의 23%를 차지 — 풀페이지 촬영 불가",
+        "배경 영상 2개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "화면 절반을 넘는 fixed 요소 2개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 87개 — 워밍업 없이 찍으면 비어 있다",
+        "뷰포트 13.6배 길이",
+        "라이브러리: GSAP, Lenis, Swiper"
+      ]
+    }
+  },
+  {
+    "url": "https://vsion.global/",
+    "status": 200,
+    "title": "GDWEB:선정작:뷰전",
+    "probe": {
+      "doc_height": 21819,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 24.2,
+      "sticky_count": 1,
+      "pinned_length": 0,
+      "pinned_ratio": 0,
+      "fixed_count": 1,
+      "fixed_big": 0,
+      "videos": 0,
+      "bg_video": 0,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 2,
+      "css_transition": 101,
+      "hover_rules": 5,
+      "running_animations": 18,
+      "libs": [
+        "GSAP",
+        "Lenis",
+        "Swiper"
+      ],
+      "images": 27,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 145,
+      "hidden_before": 189,
+      "reveal_ratio": 0.767,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 12,
+      "native_total": 25,
+      "native_ratio": 0.48,
+      "strip_blank": 0,
+      "strip_total": 25,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 44.2,
+    "verdict": {
+      "primary": "reveal",
+      "primary_label": "스크롤 리빌형",
+      "tags": [
+        "reveal"
+      ],
+      "difficulty": 34,
+      "reasons": [
+        "스크롤로 나타난 요소 145개 — 워밍업 없이 찍으면 비어 있다",
+        "뷰포트 24.2배 길이",
+        "라이브러리: GSAP, Lenis, Swiper"
+      ]
+    }
+  },
+  {
+    "url": "https://www.studioxlab.co.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:스튜디오 엑스랩",
+    "probe": {
+      "doc_height": 8381,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 9.3,
+      "sticky_count": 2,
+      "pinned_length": 4635,
+      "pinned_ratio": 0.553,
+      "fixed_count": 4,
+      "fixed_big": 1,
+      "videos": 1,
+      "bg_video": 0,
+      "canvases": 3,
+      "webgl": 3,
+      "css_anim": 2,
+      "css_transition": 46,
+      "hover_rules": 15,
+      "running_animations": 27,
+      "libs": [
+        "Lenis"
+      ],
+      "images": 2,
+      "lazy_images": 2,
+      "images_not_loaded": 0,
+      "revealed": 53,
+      "hidden_before": 77,
+      "reveal_ratio": 0.688,
+      "height_growth": -599,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 4,
+      "native_total": 10,
+      "native_ratio": 0.4,
+      "strip_blank": 0,
+      "strip_total": 10,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 36.8,
+    "verdict": {
+      "primary": "pinned",
+      "primary_label": "스티키 핀형",
+      "tags": [
+        "pinned",
+        "canvas",
+        "overlay",
+        "reveal"
+      ],
+      "difficulty": 100,
+      "reasons": [
+        "sticky 컨테이너가 문서의 55%를 차지 — 풀페이지 촬영 불가",
+        "WebGL 캔버스 3개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "화면 절반을 넘는 fixed 요소 1개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 53개 — 워밍업 없이 찍으면 비어 있다",
+        "라이브러리: Lenis"
+      ]
+    }
+  },
+  {
+    "url": "https://e-doa.co.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:도아 DOA",
+    "probe": {
+      "doc_height": 18592,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 20.7,
+      "sticky_count": 2,
+      "pinned_length": 4406,
+      "pinned_ratio": 0.237,
+      "fixed_count": 2,
+      "fixed_big": 0,
+      "videos": 3,
+      "bg_video": 3,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 4,
+      "css_transition": 42,
+      "hover_rules": 3,
+      "running_animations": 13,
+      "libs": [
+        "GSAP",
+        "Swiper",
+        "AOS"
+      ],
+      "images": 72,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 34,
+      "hidden_before": 67,
+      "reveal_ratio": 0.507,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 6,
+      "native_total": 21,
+      "native_ratio": 0.286,
+      "strip_blank": 0,
+      "strip_total": 21,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 36.7,
+    "verdict": {
+      "primary": "pinned",
+      "primary_label": "스티키 핀형",
+      "tags": [
+        "pinned",
+        "canvas",
+        "reveal"
+      ],
+      "difficulty": 99,
+      "reasons": [
+        "sticky 컨테이너가 문서의 24%를 차지 — 풀페이지 촬영 불가",
+        "배경 영상 3개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "스크롤로 나타난 요소 34개 — 워밍업 없이 찍으면 비어 있다",
+        "뷰포트 20.7배 길이",
+        "라이브러리: GSAP, Swiper, AOS"
+      ]
+    }
+  },
+  {
+    "url": "https://www.ewha.ac.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:이화여자대학교",
+    "probe": {
+      "doc_height": 6727,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 7.5,
+      "sticky_count": 0,
+      "pinned_length": 0,
+      "pinned_ratio": 0,
+      "fixed_count": 10,
+      "fixed_big": 3,
+      "videos": 1,
+      "bg_video": 1,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 9,
+      "css_transition": 851,
+      "hover_rules": 44,
+      "running_animations": 18,
+      "libs": [
+        "GSAP",
+        "Swiper",
+        "AOS"
+      ],
+      "images": 67,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 32,
+      "hidden_before": 540,
+      "reveal_ratio": 0.059,
+      "height_growth": 0,
+      "images_added": 1
+    },
+    "capture": {
+      "native_blank": 0,
+      "native_total": 8,
+      "native_ratio": 0.0,
+      "strip_blank": 0,
+      "strip_total": 8,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 41.0,
+    "verdict": {
+      "primary": "canvas",
+      "primary_label": "캔버스·비디오형",
+      "tags": [
+        "canvas",
+        "overlay",
+        "reveal",
+        "hover"
+      ],
+      "difficulty": 81,
+      "reasons": [
+        "배경 영상 1개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "화면 절반을 넘는 fixed 요소 3개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 32개 — 워밍업 없이 찍으면 비어 있다",
+        "보임을 바꾸는 :hover 규칙 44개",
+        "라이브러리: GSAP, Swiper, AOS"
+      ]
+    }
+  },
+  {
+    "url": "https://www.jennyhouse.co.kr/index.php",
+    "status": 200,
+    "title": "GDWEB:선정작:제니하우스",
+    "probe": {
+      "doc_height": 11104,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 12.3,
+      "sticky_count": 0,
+      "pinned_length": 0,
+      "pinned_ratio": 0,
+      "fixed_count": 6,
+      "fixed_big": 1,
+      "videos": 0,
+      "bg_video": 0,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 2,
+      "css_transition": 55,
+      "hover_rules": 0,
+      "running_animations": 29,
+      "libs": [
+        "GSAP",
+        "Lenis",
+        "Swiper",
+        "AOS"
+      ],
+      "images": 70,
+      "lazy_images": 10,
+      "images_not_loaded": 1,
+      "revealed": 35,
+      "hidden_before": 125,
+      "reveal_ratio": 0.28,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 7,
+      "native_total": 13,
+      "native_ratio": 0.538,
+      "strip_blank": 0,
+      "strip_total": 13,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 25.8,
+    "verdict": {
+      "primary": "overlay",
+      "primary_label": "고정 오버레이형",
+      "tags": [
+        "overlay",
+        "reveal"
+      ],
+      "difficulty": 54,
+      "reasons": [
+        "화면 절반을 넘는 fixed 요소 1개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 35개 — 워밍업 없이 찍으면 비어 있다",
+        "뷰포트 12.3배 길이",
+        "라이브러리: GSAP, Lenis, Swiper, AOS"
+      ]
+    }
+  },
+  {
+    "url": "https://www.ancors.co.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:엔코스",
+    "probe": {
+      "doc_height": 8962,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 10,
+      "sticky_count": 3,
+      "pinned_length": 4770,
+      "pinned_ratio": 0.532,
+      "fixed_count": 7,
+      "fixed_big": 0,
+      "videos": 1,
+      "bg_video": 1,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 1,
+      "css_transition": 133,
+      "hover_rules": 158,
+      "running_animations": 2,
+      "libs": [
+        "GSAP"
+      ],
+      "images": 77,
+      "lazy_images": 0,
+      "images_not_loaded": 56,
+      "revealed": 1,
+      "hidden_before": 2,
+      "reveal_ratio": 0.5,
+      "height_growth": 8062,
+      "images_added": 77
+    },
+    "capture": {
+      "native_blank": 8,
+      "native_total": 10,
+      "native_ratio": 0.8,
+      "strip_blank": 0,
+      "strip_total": 12,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 17.9,
+    "verdict": {
+      "primary": "pinned",
+      "primary_label": "스티키 핀형",
+      "tags": [
+        "pinned",
+        "canvas",
+        "reveal",
+        "hover"
+      ],
+      "difficulty": 100,
+      "reasons": [
+        "sticky 컨테이너가 문서의 53%를 차지 — 풀페이지 촬영 불가",
+        "배경 영상 1개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "fixed 요소 7개",
+        "스크롤로 나타난 요소 1개 — 워밍업 없이 찍으면 비어 있다",
+        "보임을 바꾸는 :hover 규칙 158개",
+        "스크롤 중 이미지 77장 추가 로드",
+        "스크롤 중 문서가 8062px 늘어남",
+        "라이브러리: GSAP"
+      ]
+    }
+  },
+  {
+    "url": "http://ylchem.co.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:영림프라임창호",
+    "probe": {
+      "doc_height": 6571,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 7.3,
+      "sticky_count": 0,
+      "pinned_length": 0,
+      "pinned_ratio": 0,
+      "fixed_count": 8,
+      "fixed_big": 2,
+      "videos": 1,
+      "bg_video": 1,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 0,
+      "css_transition": 15,
+      "hover_rules": 36,
+      "running_animations": 0,
+      "libs": [
+        "GSAP",
+        "Swiper"
+      ],
+      "images": 16,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 40,
+      "hidden_before": 56,
+      "reveal_ratio": 0.714,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 0,
+      "native_total": 8,
+      "native_ratio": 0.0,
+      "strip_blank": 0,
+      "strip_total": 8,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 30.9,
+    "verdict": {
+      "primary": "canvas",
+      "primary_label": "캔버스·비디오형",
+      "tags": [
+        "canvas",
+        "overlay",
+        "reveal",
+        "hover"
+      ],
+      "difficulty": 81,
+      "reasons": [
+        "배경 영상 1개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "화면 절반을 넘는 fixed 요소 2개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 40개 — 워밍업 없이 찍으면 비어 있다",
+        "보임을 바꾸는 :hover 규칙 36개",
+        "라이브러리: GSAP, Swiper"
+      ]
+    }
+  },
+  {
+    "url": "https://mycreatz.com/",
+    "status": 200,
+    "title": "GDWEB:선정작:크리에이츠",
+    "probe": {
+      "doc_height": 9835,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 10.9,
+      "sticky_count": 6,
+      "pinned_length": 32060,
+      "pinned_ratio": 3.26,
+      "fixed_count": 6,
+      "fixed_big": 3,
+      "videos": 1,
+      "bg_video": 1,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 243,
+      "css_transition": 230,
+      "hover_rules": 42,
+      "running_animations": 415,
+      "libs": [
+        "GSAP",
+        "Swiper",
+        "scroll-attr"
+      ],
+      "images": 40,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 104,
+      "hidden_before": 446,
+      "reveal_ratio": 0.233,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 1,
+      "native_total": 11,
+      "native_ratio": 0.091,
+      "strip_blank": 0,
+      "strip_total": 11,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 29.9,
+    "verdict": {
+      "primary": "pinned",
+      "primary_label": "스티키 핀형",
+      "tags": [
+        "pinned",
+        "canvas",
+        "overlay",
+        "reveal",
+        "hover"
+      ],
+      "difficulty": 100,
+      "reasons": [
+        "sticky 컨테이너가 문서의 326%를 차지 — 풀페이지 촬영 불가",
+        "배경 영상 1개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "화면 절반을 넘는 fixed 요소 3개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 104개 — 워밍업 없이 찍으면 비어 있다",
+        "보임을 바꾸는 :hover 규칙 42개",
+        "라이브러리: GSAP, Swiper, scroll-attr"
+      ]
+    }
+  },
+  {
+    "url": "https://seunghyuk.com/",
+    "title": "GDWEB:선정작:KIM SEUNGHYUK PORTFOLIO",
+    "error": "ValueError: Coordinate 'lower' is less than 'upper'"
+  },
+  {
+    "url": "https://keoc.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:한국전광",
+    "probe": {
+      "doc_height": 10932,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 12.1,
+      "sticky_count": 0,
+      "pinned_length": 0,
+      "pinned_ratio": 0,
+      "fixed_count": 4,
+      "fixed_big": 0,
+      "videos": 2,
+      "bg_video": 2,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 5,
+      "css_transition": 95,
+      "hover_rules": 0,
+      "running_animations": 40,
+      "libs": [
+        "GSAP",
+        "Swiper"
+      ],
+      "images": 16,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 35,
+      "hidden_before": 46,
+      "reveal_ratio": 0.761,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 1,
+      "native_total": 13,
+      "native_ratio": 0.077,
+      "strip_blank": 0,
+      "strip_total": 13,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 30.4,
+    "verdict": {
+      "primary": "canvas",
+      "primary_label": "캔버스·비디오형",
+      "tags": [
+        "canvas",
+        "reveal"
+      ],
+      "difficulty": 67,
+      "reasons": [
+        "배경 영상 2개 — 프레임 타이밍에 따라 결과가 달라진다",
+        "fixed 요소 4개",
+        "스크롤로 나타난 요소 35개 — 워밍업 없이 찍으면 비어 있다",
+        "뷰포트 12.1배 길이",
+        "라이브러리: GSAP, Swiper"
+      ]
+    }
+  },
+  {
+    "url": "https://xn--9m1bw2f3rksoeb6bl4oj1g.kr/",
+    "status": 200,
+    "title": "GDWEB:선정작:더샵천안라크원",
+    "probe": {
+      "doc_height": 900,
+      "viewport": [
+        1440,
+        900
+      ],
+      "screens": 1,
+      "sticky_count": 0,
+      "pinned_length": 0,
+      "pinned_ratio": 0,
+      "fixed_count": 7,
+      "fixed_big": 3,
+      "videos": 0,
+      "bg_video": 0,
+      "canvases": 0,
+      "webgl": 0,
+      "css_anim": 2,
+      "css_transition": 201,
+      "hover_rules": 9,
+      "running_animations": 13,
+      "libs": [
+        "GSAP",
+        "Swiper"
+      ],
+      "images": 19,
+      "lazy_images": 0,
+      "images_not_loaded": 0,
+      "revealed": 118,
+      "hidden_before": 171,
+      "reveal_ratio": 0.69,
+      "height_growth": 0,
+      "images_added": 0
+    },
+    "capture": {
+      "native_blank": 0,
+      "native_total": 1,
+      "native_ratio": 0.0,
+      "strip_blank": 0,
+      "strip_total": 1,
+      "strip_ratio": 0.0
+    },
+    "elapsed_s": 18.4,
+    "verdict": {
+      "primary": "overlay",
+      "primary_label": "고정 오버레이형",
+      "tags": [
+        "overlay",
+        "reveal"
+      ],
+      "difficulty": 46,
+      "reasons": [
+        "화면 절반을 넘는 fixed 요소 3개 — 소속 섹션 범위로 갈라야 한다",
+        "스크롤로 나타난 요소 118개 — 워밍업 없이 찍으면 비어 있다",
+        "라이브러리: GSAP, Swiper"
+      ]
+    }
+  }
+]

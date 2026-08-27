@@ -1,0 +1,348 @@
+<title>인터랙션 유형 아키텍처</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#EFEDF2; --card:#FFFFFF; --sunk:#E4E0EA; --ink:#171320;
+  --muted:#615A6B; --line:#D7D2DE; --accent:#6A3FA0; --accent-soft:#EAE1F6;
+  --warn:#A8492C; --warn-soft:#F6E4DD; --ok:#1F6B4C; --ok-soft:#DCEDE4;
+  --serif:"Noto Serif KR",Georgia,serif;
+  --sans:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ground:#100D15; --card:#191521; --sunk:#221C2D; --ink:#E9E4EF;
+  --muted:#9C93A8; --line:#2C2536; --accent:#B197E4; --accent-soft:#251B36;
+  --warn:#E09070; --warn-soft:#33211A; --ok:#5FBF95; --ok-soft:#152B22;
+}}
+:root[data-theme="dark"]{
+  --ground:#100D15; --card:#191521; --sunk:#221C2D; --ink:#E9E4EF;
+  --muted:#9C93A8; --line:#2C2536; --accent:#B197E4; --accent-soft:#251B36;
+  --warn:#E09070; --warn-soft:#33211A; --ok:#5FBF95; --ok-soft:#152B22;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+  font-weight:400;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:60px 22px 110px;
+  display:flex;flex-direction:column;gap:58px}
+p{margin:0;max-width:66ch}
+h1,h2,h3{margin:0;font-family:var(--serif);letter-spacing:-.01em}
+h1{font-size:clamp(29px,5vw,42px);font-weight:700;line-height:1.24;text-wrap:balance}
+h2{font-size:22px;font-weight:700}
+h3{font-size:16px;font-weight:700}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+header{border-bottom:2px solid var(--ink);padding-bottom:28px}
+.kicker{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent)}
+.lede{font-size:16.5px;color:var(--muted);font-weight:300;margin-top:15px}
+.tally{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.t{flex:1 1 145px;background:var(--card);border:1px solid var(--line);padding:14px 16px;
+  border-radius:4px;display:flex;flex-direction:column;gap:2px}
+.t .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.t .v{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums}
+.t .n{font-size:12px;color:var(--muted);line-height:1.5}
+.v.bad{color:var(--warn)} .v.good{color:var(--ok)}
+
+section{display:flex;flex-direction:column;gap:20px}
+.shead{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:11px}
+.shead .tag{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted)}
+
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;
+  padding:22px 20px 16px;display:flex;flex-direction:column;gap:14px;overflow-x:auto}
+figure svg{max-width:100%;height:auto;display:block;min-width:720px}
+figcaption{font-size:12.5px;color:var(--muted);line-height:1.6;max-width:74ch}
+figcaption b{color:var(--ink);font-weight:600}
+
+.type{background:var(--card);border:1px solid var(--line);border-radius:6px;
+  border-left:4px solid var(--accent);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.type.none{border-left-color:var(--warn)}
+.type .top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.count{font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 9px;border-radius:3px;
+  background:var(--accent-soft);color:var(--accent)}
+.type.none .count{background:var(--warn-soft);color:var(--warn)}
+.def{font-size:14px;color:var(--muted)}
+.how{font-size:13.5px;background:var(--sunk);border-radius:4px;padding:10px 13px}
+.how b{font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+
+.scroller{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:600px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap}
+td.site{font-weight:500;white-space:nowrap}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bad{color:var(--warn);font-weight:600} .good{color:var(--ok);font-weight:600}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:2px}
+a.url{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+a.url:hover{color:var(--accent)}
+.warnbox{background:var(--warn-soft);border:1px solid var(--warn);border-radius:6px;
+  padding:16px 18px;font-size:13.5px;line-height:1.7}
+.warnbox b{color:var(--warn)}
+ul{margin:0;padding-left:19px;display:flex;flex-direction:column;gap:8px}
+li{font-size:13.5px;max-width:70ch;line-height:1.68}
+code{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:1px 5px;border-radius:3px}
+footer{font-family:var(--mono);font-size:11px;color:var(--muted);
+  border-top:1px solid var(--line);padding-top:18px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:560px){.type{padding:16px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker">웹사이트 스냅샷 · 인터랙션 조사</div>
+  <h1>사이트는 네 가지 방식으로<br>캡처를 깨뜨린다</h1>
+  <p class="lede">GDWeb 수상작 12곳을 실제로 열어 인터랙션을 측정하고 유형으로 묶었다.
+    유형은 취향이 아니라 <b>캡처가 어디서 깨지는가</b>로 갈랐다 —
+    그래야 어느 단계가 그것을 막는지 이어붙일 수 있다.</p>
+  <div class="tally">
+    <div class="t"><div class="k">측정한 사이트</div><div class="v mono">11</div>
+      <div class="n">12곳 중 1곳은 크래시 (수정 완료)</div></div>
+    <div class="t"><div class="k">기존 방식 실패율</div><div class="v bad mono">35.1%</div>
+      <div class="n">134개 구간 중 47개가 비었다</div></div>
+    <div class="t"><div class="k">스트립 방식</div><div class="v good mono">0.0%</div>
+      <div class="n">136개 구간 전부 통과</div></div>
+    <div class="t"><div class="k">대응 못 하는 축</div><div class="v bad mono">1</div>
+      <div class="n">호버 — 파이프라인 어디에도 안 걸린다</div></div>
+  </div>
+</header>
+
+<section>
+  <div class="shead"><h2>아키텍처</h2><span class="tag">유형 → 막는 단계</span></div>
+  <p>유형을 나누는 이유는 목록을 만들기 위해서가 아니다. <b>각 유형이 파이프라인의 어느 단계에서
+    무력화되는가</b>를 알아야, 새 사이트를 만났을 때 어디를 봐야 하는지 알 수 있다.</p>
+
+  <figure>
+    <svg viewBox="0 0 960 300" role="img"
+      aria-label="캡처 파이프라인 다섯 단계 아래에 다섯 가지 인터랙션 유형이 붙어 있다. 스크롤 리빌형은 렌더링 대기 단계가, 스티키 핀형과 고정 오버레이형은 스트립 촬영 단계가, 캔버스·비디오형은 검사·재촬영 단계가 막는다. 호버 의존형만 막는 단계가 없다.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+        </marker>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--warn)"/>
+        </marker>
+      </defs>
+
+      <text x="20" y="26" font-family="IBM Plex Mono, monospace" font-size="11"
+        letter-spacing="1.4" fill="var(--muted)">캡처 파이프라인</text>
+
+      <g font-family="Noto Sans KR, sans-serif" font-size="13" font-weight="500">
+        <g fill="var(--card)" stroke="currentColor" stroke-width="1.2">
+          <rect x="20"  y="56" width="150" height="56" rx="4"/>
+          <rect x="208" y="56" width="150" height="56" rx="4"/>
+          <rect x="396" y="56" width="150" height="56" rx="4"/>
+          <rect x="584" y="56" width="150" height="56" rx="4"/>
+          <rect x="772" y="56" width="150" height="56" rx="4"/>
+        </g>
+        <g fill="currentColor" text-anchor="middle">
+          <text x="95"  y="89">페이지 로드</text>
+          <text x="283" y="89">렌더링 대기</text>
+          <text x="471" y="89">스트립 촬영</text>
+          <text x="659" y="89">검사 · 재촬영</text>
+          <text x="847" y="89">IMG · PDF 출력</text>
+        </g>
+        <g stroke="currentColor" stroke-width="1.2" marker-end="url(#ar)" opacity=".55">
+          <line x1="172" y1="84" x2="204" y2="84"/>
+          <line x1="360" y1="84" x2="392" y2="84"/>
+          <line x1="548" y1="84" x2="580" y2="84"/>
+          <line x1="736" y1="84" x2="768" y2="84"/>
+        </g>
+      </g>
+
+      <g stroke="var(--accent)" stroke-width="1.6" marker-end="url(#ar)" color="var(--accent)">
+        <line x1="241" y1="196" x2="279" y2="118"/>
+        <line x1="395" y1="196" x2="463" y2="118"/>
+        <line x1="549" y1="196" x2="479" y2="118"/>
+        <line x1="703" y1="196" x2="663" y2="118"/>
+      </g>
+
+      <g stroke="var(--warn)" stroke-width="1.6" stroke-dasharray="5 4">
+        <line x1="857" y1="196" x2="857" y2="152"/>
+        <line x1="848" y1="146" x2="866" y2="128"/>
+        <line x1="866" y1="146" x2="848" y2="128"/>
+      </g>
+
+      <g font-family="Noto Sans KR, sans-serif">
+        <g fill="var(--card)" stroke="var(--accent)" stroke-width="1.3">
+          <rect x="170" y="198" width="142" height="66" rx="4"/>
+          <rect x="324" y="198" width="142" height="66" rx="4"/>
+          <rect x="478" y="198" width="142" height="66" rx="4"/>
+          <rect x="632" y="198" width="142" height="66" rx="4"/>
+        </g>
+        <rect x="786" y="198" width="142" height="66" rx="4"
+          fill="var(--card)" stroke="var(--warn)" stroke-width="1.3"/>
+        <g fill="currentColor" text-anchor="middle" font-size="13" font-weight="700">
+          <text x="241" y="223">스크롤 리빌형</text>
+          <text x="395" y="223">스티키 핀형</text>
+          <text x="549" y="223">고정 오버레이형</text>
+          <text x="703" y="223">캔버스 · 비디오형</text>
+          <text x="857" y="223">호버 의존형</text>
+        </g>
+        <g fill="var(--muted)" text-anchor="middle" font-size="11"
+          font-family="IBM Plex Mono, monospace">
+          <text x="241" y="246">1곳 · 기존 48%</text>
+          <text x="395" y="246">5곳 · 기존 41%</text>
+          <text x="549" y="246">2곳 · 기존 50%</text>
+          <text x="703" y="246">3곳 · 기존 3%</text>
+          <text x="857" y="246" fill="var(--warn)">주 유형 0곳</text>
+        </g>
+      </g>
+
+      <text x="857" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+        font-size="11" fill="var(--warn)">막는 단계 없음</text>
+    </svg>
+    <figcaption>보라색 화살표는 <b>그 단계가 이 유형을 무력화한다</b>는 뜻이다.
+      스티키 핀형과 고정 오버레이형이 같은 단계로 모이는 것은 우연이 아니다 —
+      둘 다 “화면에 고정된 것”을 어떻게 다루느냐의 문제이고, 0주차에 세 번 틀렸던 지점이다.
+      <b>호버 의존형만 어느 단계에도 닿지 않는다.</b> 점선이 끊긴 자리가 이 파이프라인의 공백이다.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="shead"><h2>유형별 사이트</h2><span class="tag">GDWeb 수상작</span></div>
+
+  <div class="type">
+    <div class="top"><h3>스티키 핀형</h3><span class="count">5곳 · 기존 41%</span></div>
+    <p class="def"><code>position:sticky</code>로 화면을 고정한 채 스크롤 길이만 길게 잡는다.
+      스크롤은 내려가는데 콘텐츠는 제자리에서 바뀐다.</p>
+    <div class="how"><b>스트립 촬영</b>이 막는다 — 브라우저의 풀페이지 기능은 이 구조에서
+      콘텐츠를 렌더링하지 못한다. 스크롤 위치마다 뷰포트를 따로 찍는 방식만 통한다.</div>
+    <div class="scroller"><table>
+      <thead><tr><th>사이트</th><th>주소</th><th>난이도</th><th>페이지</th><th>고정 점유</th><th>기존 → 스트립</th></tr></thead>
+      <tbody>
+        <tr><td class="site">엔코스</td><td><a class="url" href="https://www.ancors.co.kr/" target="_blank" rel="noopener">ancors.co.kr</a></td>
+          <td class="num">100</td><td class="num">8,962px</td><td class="num">53%</td>
+          <td class="num"><span class="bad">80%</span> → <span class="good">0%</span></td></tr>
+        <tr><td class="site">화천</td><td><a class="url" href="https://www.hwacheon.com/" target="_blank" rel="noopener">hwacheon.com</a></td>
+          <td class="num">100</td><td class="num">12,200px</td><td class="num">23%</td>
+          <td class="num"><span class="bad">57%</span> → <span class="good">0%</span></td></tr>
+        <tr><td class="site">스튜디오 엑스랩</td><td><a class="url" href="https://www.studioxlab.co.kr/" target="_blank" rel="noopener">studioxlab.co.kr</a></td>
+          <td class="num">100</td><td class="num">8,381px</td><td class="num">55%</td>
+          <td class="num"><span class="bad">40%</span> → <span class="good">0%</span></td></tr>
+        <tr><td class="site">도아 DOA</td><td><a class="url" href="https://e-doa.co.kr/" target="_blank" rel="noopener">e-doa.co.kr</a></td>
+          <td class="num">99</td><td class="num">18,592px</td><td class="num">24%</td>
+          <td class="num"><span class="bad">29%</span> → <span class="good">0%</span></td></tr>
+        <tr><td class="site">크리에이츠</td><td><a class="url" href="https://mycreatz.com/" target="_blank" rel="noopener">mycreatz.com</a></td>
+          <td class="num">100</td><td class="num">9,835px</td><td class="num">sticky 6개</td>
+          <td class="num"><span class="bad">9%</span> → <span class="good">0%</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="type">
+    <div class="top"><h3>고정 오버레이형</h3><span class="count">2곳 · 기존 50%</span></div>
+    <p class="def"><code>position:fixed</code> 요소가 화면 절반 이상을 덮는다.
+      전부 숨기면 fixed로 만든 콘텐츠가 사라지고, 두면 모든 구간에 겹쳐 찍힌다.</p>
+    <div class="how"><b>스트립 촬영</b>이 막는다 — 크기나 태그가 아니라
+      <b>소속 섹션의 스크롤 범위</b>로 판단한다. 제 구간에서만 남기고 벗어나면 숨긴다.</div>
+    <div class="scroller"><table>
+      <thead><tr><th>사이트</th><th>주소</th><th>난이도</th><th>페이지</th><th>큰 fixed</th><th>기존 → 스트립</th></tr></thead>
+      <tbody>
+        <tr><td class="site">제니하우스</td><td><a class="url" href="https://www.jennyhouse.co.kr/index.php" target="_blank" rel="noopener">jennyhouse.co.kr</a></td>
+          <td class="num">54</td><td class="num">11,104px</td><td class="num">1개</td>
+          <td class="num"><span class="bad">54%</span> → <span class="good">0%</span></td></tr>
+        <tr><td class="site">더샵 천안라크원</td><td><a class="url" href="https://xn--9m1bw2f3rksoeb6bl4oj1g.kr/" target="_blank" rel="noopener">더샵천안라크원.kr</a></td>
+          <td class="num">46</td><td class="num">900px ⚠</td><td class="num">3개</td>
+          <td class="num">0% → <span class="good">0%</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="type">
+    <div class="top"><h3>캔버스 · 비디오형</h3><span class="count">3곳 · 기존 3%</span></div>
+    <p class="def">WebGL 캔버스나 배경 영상이 화면을 채운다.
+      찍을 때마다 프레임이 달라 같은 페이지도 매번 다르게 나온다.</p>
+    <div class="how"><b>검사 · 재촬영</b>이 막는다 — 다만 부분적이다.
+      애니메이션 정지가 캔버스와 영상까지는 세우지 못한다.</div>
+    <div class="scroller"><table>
+      <thead><tr><th>사이트</th><th>주소</th><th>난이도</th><th>페이지</th><th>영상·WebGL</th><th>기존 → 스트립</th></tr></thead>
+      <tbody>
+        <tr><td class="site">이화여자대학교</td><td><a class="url" href="https://www.ewha.ac.kr/" target="_blank" rel="noopener">ewha.ac.kr</a></td>
+          <td class="num">81</td><td class="num">6,727px</td><td class="num">배경영상 1</td>
+          <td class="num">0% → <span class="good">0%</span></td></tr>
+        <tr><td class="site">영림프라임창호</td><td><a class="url" href="http://ylchem.co.kr/" target="_blank" rel="noopener">ylchem.co.kr</a></td>
+          <td class="num">81</td><td class="num">6,571px</td><td class="num">배경영상 1</td>
+          <td class="num">0% → <span class="good">0%</span></td></tr>
+        <tr><td class="site">한국전광</td><td><a class="url" href="https://keoc.kr/" target="_blank" rel="noopener">keoc.kr</a></td>
+          <td class="num">67</td><td class="num">10,932px</td><td class="num">배경영상 2</td>
+          <td class="num"><span class="bad">8%</span> → <span class="good">0%</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="type">
+    <div class="top"><h3>스크롤 리빌형</h3><span class="count">1곳 · 기존 48%</span></div>
+    <p class="def">스크롤로 진입해야 요소가 나타난다. 가장 흔한 축이지만
+      단독으로 주 유형이 되는 경우는 드물다 — 대개 다른 유형과 겹친다.</p>
+    <div class="how"><b>렌더링 대기</b>가 막는다 — 촬영 전에 맨 위부터 아래까지 훑어
+      지연 로딩과 스크롤 트리거를 미리 발화시킨다.</div>
+    <div class="scroller"><table>
+      <thead><tr><th>사이트</th><th>주소</th><th>난이도</th><th>페이지</th><th>나타난 요소</th><th>기존 → 스트립</th></tr></thead>
+      <tbody>
+        <tr><td class="site">뷰전</td><td><a class="url" href="https://vsion.global/" target="_blank" rel="noopener">vsion.global</a></td>
+          <td class="num">34</td><td class="num">21,819px</td><td class="num">145개</td>
+          <td class="num"><span class="bad">48%</span> → <span class="good">0%</span></td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="type none">
+    <div class="top"><h3>호버 의존형</h3><span class="count">주 유형 0곳 · 태그로는 4곳</span></div>
+    <p class="def">마우스를 올려야 보이는 요소. 주 유형으로 잡힌 사이트는 없지만
+      엔코스 158개, 이화여대 44개, 크리에이츠 42개, 영림 36개의
+      <code>:hover</code> 규칙이 보임을 바꾼다.</p>
+    <div class="how" style="background:var(--warn-soft)">
+      <b style="color:var(--warn)">막는 단계가 없다</b> — 자동 캡처는 마우스를 움직이지 않는다.
+      기획안 기능 1의 “마우스를 올리거나 클릭해야 나오는 요소를 미리 다 건드린다”가
+      아직 구현되지 않았다. 이 조사가 그 공백을 숫자로 확인했다.</div>
+  </div>
+
+  <div class="type" style="border-left-color:var(--line)">
+    <div class="top"><h3>정적 문서형</h3><span class="count" style="background:var(--sunk);color:var(--muted)">0곳</span></div>
+    <p class="def">스크롤만 하면 다 보이는 사이트. <b>수상작 11곳 중 한 곳도 없었다.</b>
+      기존 캡처 도구로 충분한 사이트는 이제 이 목록에 오르지 않는다는 뜻이다.</p>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><h2>측정의 한계</h2><span class="tag">숫자를 믿기 전에</span></div>
+  <div class="warnbox">
+    <b>“기존 방식 3%”가 안심이 아니다.</b> 캔버스 · 비디오형의 실패율이 낮게 나온 이유는
+    실패 판정이 <b>“비어 있는가”만 보기 때문</b>이다. 배경 영상이 화면을 채우고 있으면
+    비지 않았으므로 통과한다 — 그 프레임이 맞는 프레임인지는 이 지표가 보지 못한다.
+    유형 중 유일하게 낮은 숫자를 그대로 믿으면 안 되는 칸이다.
+  </div>
+  <ul>
+    <li><b>고정 점유율이 100%를 넘을 수 있다.</b> sticky 컨테이너 높이의 <b>합</b>이라
+      여러 개가 겹치면 1을 넘는다(크리에이츠 326%). 비율이 아니라 합으로 읽어야 한다.</li>
+    <li><b>더샵 천안라크원은 문서 높이가 900px로 잡혔다.</b> 뷰포트 1배 —
+      스플래시 화면이거나 스크롤을 가로채는 구조일 가능성이 크다. 이 한 곳은 재측정이 필요하다.</li>
+    <li><b>12곳 중 1곳은 크래시로 못 쟀다.</b> <code>seunghyuk.com</code> —
+      부드러운 스크롤 라이브러리가 <code>window.scrollTo</code>를 가로채 겹침 계산이 터졌다.
+      조사가 찾아낸 진짜 버그이고, 고쳐서 회귀 테스트로 고정했다.</li>
+    <li><b>표본은 GDWeb 한 카테고리 11곳이다.</b> 수상작이라 인터랙션이 무거운 쪽으로 치우쳐 있다.
+      일반 기업 사이트를 섞으면 정적 문서형이 나타날 것으로 본다.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="shead"><h2>이 분류가 바꾸는 것</h2><span class="tag">다음 작업</span></div>
+  <ul>
+    <li><b>벤치마크 대상을 이 표에서 고른다.</b> 0주차에 stripe · notion이 변별력 0으로
+      교체 대상이 됐다. 유형별로 한 곳씩 — 엔코스(스티키, 기존 80%), 제니하우스(오버레이, 54%),
+      뷰전(리빌, 48%), 한국전광(캔버스) — 을 넣으면 네 축을 모두 덮는다.</li>
+    <li><b>호버 대응을 기능 목록에 올린다.</b> 파이프라인이 유일하게 손대지 않는 축이고,
+      기획안에는 이미 적혀 있는데 구현이 없다. 난이도가 높은 사이트일수록 호버 규칙이 많았다.</li>
+    <li><b>캔버스 · 비디오는 판정 지표부터 손봐야 한다.</b> “비어 있는가”로는 잡히지 않으니,
+      같은 구간을 두 번 찍어 프레임 차이를 보는 방식이 필요하다.</li>
+    <li><b>유형 판정을 파이프라인에 넣는 것도 가능하다.</b> 지금은 조사 도구지만,
+      캡처 직전에 유형을 재서 그에 맞는 준비를 고르게 할 수 있다 —
+      스티키 핀형이면 대기를 늘리고, 캔버스형이면 프레임 확인을 켜는 식으로.</li>
+  </ul>
+</section>
+
+<footer>측정 2026-08-27 · GDWeb 수상작 12곳 중 11곳 · Chromium 151 · 뷰포트 1440×900 ·
+  실패 판정 화소 분산 10 미만 (0주차와 동일) · 담당 장수연 · 정지원</footer>
+</div>
