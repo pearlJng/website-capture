@@ -1,0 +1,91 @@
+name: 인터랙션 분류
+
+# 수상작 목록에서 사이트를 모아 인터랙션 유형으로 분류한다.
+# 결과는 snapshot-output 브랜치의 survey/ 아래에 커밋된다.
+on:
+  workflow_dispatch:
+    inputs:
+      list_url:
+        description: '수상작 목록 주소'
+        required: true
+      limit:
+        description: '조사할 사이트 수'
+        required: false
+        default: '12'
+      capture:
+        description: '기존 방식 vs 스트립 실패율까지 측정 (느림)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: 의존성 설치
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: 조사
+        env:
+          PYTHONPATH: src
+          LIST_URL: ${{ inputs.list_url }}
+        run: |
+          python bench/survey.py \
+            --list-url "$LIST_URL" \
+            --limit "${{ inputs.limit }}" \
+            --out /tmp/survey \
+            ${{ inputs.capture && ' ' || '--no-capture' }} | tee /tmp/survey.log
+
+      - name: 요약 출력
+        if: always()
+        run: |
+          {
+            echo '## 인터랙션 분류 결과'
+            echo ''
+            echo '```'
+            head -c 12000 /tmp/survey/report.md 2>/dev/null || tail -60 /tmp/survey.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 결과를 snapshot-output 브랜치에 커밋
+        if: always()
+        run: |
+          test -d /tmp/survey || { echo "결과가 없습니다"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin snapshot-output >/dev/null 2>&1; then
+            git fetch origin snapshot-output
+            git checkout -B snapshot-output origin/snapshot-output
+          else
+            git checkout --orphan snapshot-output
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          git clean -fdx >/dev/null 2>&1 || true
+          mkdir -p survey
+          cp /tmp/survey/*.json /tmp/survey/*.md survey/ 2>/dev/null || true
+          cp /tmp/survey.log survey/run.log 2>/dev/null || true
+          git add survey
+          git commit -m "survey: 인터랙션 분류 (run ${{ github.run_number }})" || {
+            echo "변경 없음"; exit 0; }
+          git push origin snapshot-output
+
+      - name: 결과 업로드
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: survey
+          path: /tmp/survey
+          if-no-files-found: warn
