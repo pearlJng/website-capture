@@ -1,0 +1,42 @@
+목록 수집
+  목록에서 링크 637개 발견 → anchors.json
+  외부 링크 0개 · 상세 링크 60개
+  대상 12개
+    - https://www.hwacheon.com/  (상세)
+    - https://vsion.global/  (상세)
+    - https://www.studioxlab.co.kr/  (상세)
+    - https://e-doa.co.kr/  (상세)
+    - https://www.ewha.ac.kr/  (상세)
+    - https://www.jennyhouse.co.kr/index.php  (상세)
+    - https://www.ancors.co.kr/  (상세)
+    - http://ylchem.co.kr/  (상세)
+    - https://mycreatz.com/  (상세)
+    - https://seunghyuk.com/  (상세)
+    - https://keoc.kr/  (상세)
+    - https://xn--9m1bw2f3rksoeb6bl4oj1g.kr/  (상세)
+[1/12] https://www.hwacheon.com/
+    스티키 핀형 · 난이도 100 · 기존 57% → 스트립 0%
+[2/12] https://vsion.global/
+    스크롤 리빌형 · 난이도 34 · 기존 48% → 스트립 0%
+[3/12] https://www.studioxlab.co.kr/
+    스티키 핀형 · 난이도 100 · 기존 40% → 스트립 0%
+[4/12] https://e-doa.co.kr/
+    스티키 핀형 · 난이도 99 · 기존 29% → 스트립 0%
+[5/12] https://www.ewha.ac.kr/
+    캔버스·비디오형 · 난이도 81 · 기존 0% → 스트립 0%
+[6/12] https://www.jennyhouse.co.kr/index.php
+    고정 오버레이형 · 난이도 54 · 기존 54% → 스트립 0%
+[7/12] https://www.ancors.co.kr/
+    스티키 핀형 · 난이도 100 · 기존 80% → 스트립 0%
+[8/12] http://ylchem.co.kr/
+    캔버스·비디오형 · 난이도 81 · 기존 0% → 스트립 0%
+[9/12] https://mycreatz.com/
+    스티키 핀형 · 난이도 100 · 기존 9% → 스트립 0%
+[10/12] https://seunghyuk.com/
+    실패 — ValueError: Coordinate 'lower' is less than 'upper'
+[11/12] https://keoc.kr/
+    캔버스·비디오형 · 난이도 67 · 기존 8% → 스트립 0%
+[12/12] https://xn--9m1bw2f3rksoeb6bl4oj1g.kr/
+    고정 오버레이형 · 난이도 46 · 기존 0% → 스트립 0%
+
+/tmp/survey/results.json · /tmp/survey/report.md
