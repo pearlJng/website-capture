@@ -61,21 +61,35 @@ def capture_strips(page: Page, viewport_height: int, max_height: int = MAX_PAGE_
         )
         index += 1
         y += viewport_height
+
+        # 스크롤이 더 나아가지 않으면 바닥이거나 스크롤이 잠긴 것이다.
+        # 같은 화면을 계속 찍지 않도록 여기서 멈춘다.
+        if len(strips) >= 2 and strips[-1].scroll_y <= strips[-2].scroll_y:
+            break
     page.evaluate("window.__wsnap.restore()")
     return strips
 
 
 def trim_overlap(strips: list[Strip]) -> list[Image.Image]:
-    """마지막 스트립의 중복 구간을 실제 스크롤 위치 기준으로 잘라낸다."""
+    """마지막 스트립의 중복 구간을 실제 스크롤 위치 기준으로 잘라낸다.
+
+    Lenis·Locomotive 같은 부드러운 스크롤 라이브러리는 window.scrollTo 를 가로채
+    scrollY 가 요청한 값과 다르게, 때로는 뒤로 잡히기도 한다. 그러면 겹침이
+    이미지 높이보다 커져 잘라낼 것이 없어진다 — 자르기 전에 범위를 가둔다.
+    """
     out: list[Image.Image] = []
     for i, s in enumerate(strips):
         if i == 0:
             out.append(s.image)
             continue
         expected = strips[i - 1].scroll_y + strips[i - 1].height
-        overlap = expected - s.scroll_y
-        if overlap > 0:
-            out.append(s.image.crop((0, overlap, s.image.width, s.image.height)))
-        else:
+        overlap = max(0, min(expected - s.scroll_y, s.image.height))
+        if overlap == 0:
             out.append(s.image)
+        elif overlap >= s.image.height:
+            # 스크롤이 나아가지 않았다. 잘라낼 것이 없으므로 원본을 그대로 둔다 —
+            # 실제로 같은 장면이면 중복 제거(dedupe)가 잡는다.
+            out.append(s.image)
+        else:
+            out.append(s.image.crop((0, overlap, s.image.width, s.image.height)))
     return out

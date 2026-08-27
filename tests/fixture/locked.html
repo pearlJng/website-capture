@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<title>스크롤 가로채기 픽스처</title>
+<style>
+  body{margin:0;font:16px sans-serif;height:6000px;
+       background:linear-gradient(#0F6E4E,#A9531B)}
+  h1{padding:80px 40px;color:#fff}
+</style></head><body>
+<h1>window.scrollTo 를 가로채는 페이지</h1>
+<p style="padding:0 40px;color:#fff">Lenis·Locomotive 처럼 스크롤을 직접 관리하는
+  사이트에서는 scrollY 가 요청한 값을 따라오지 않는다. 캡처가 죽지 않아야 한다.</p>
+<script>
+  // 부드러운 스크롤 라이브러리가 하는 일의 최소 재현 — 요청을 무시한다.
+  window.scrollTo = function(){ /* 가로챔 */ };
+</script></body></html>

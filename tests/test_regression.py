@@ -158,6 +158,33 @@ def test_csp_site() -> None:
         httpd.shutdown()
 
 
+def test_scroll_hijack() -> None:
+    """window.scrollTo 를 가로채는 사이트에서 캡처가 죽지 않아야 한다.
+
+    조사에서 seunghyuk.com 이 여기서 죽었다 —
+    ValueError: Coordinate 'lower' is less than 'upper'.
+    부드러운 스크롤 라이브러리는 scrollY 를 요청대로 움직여 주지 않는다.
+    """
+    print("스크롤 가로채기")
+    httpd = serve(ROOT / "fixture")
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = CaptureConfig(executable_path=CHROMIUM)
+            url = f"http://127.0.0.1:{httpd.server_address[1]}/locked.html"
+            try:
+                m = run(url, Path(tmp), cfg)
+                ok, err = True, ""
+            except Exception as exc:
+                ok, err, m = False, f"{type(exc).__name__}: {exc}"[:120], None
+            check("스크롤이 안 먹어도 캡처가 죽지 않는다", ok, err)
+            if not m:
+                return
+            check("같은 화면을 무한히 찍지 않는다",
+                  len(m["sections"]) <= 3, f"{len(m['sections'])}구간")
+    finally:
+        httpd.shutdown()
+
+
 def test_web() -> None:
     """웹 UI 가 URL 입력부터 다운로드까지 한 바퀴 도는지 본다."""
     print("웹 프로토타입")
@@ -239,6 +266,7 @@ if __name__ == "__main__":
     test_pure_functions()
     test_capture()
     test_csp_site()
+    test_scroll_hijack()
     test_web()
     print()
     if _failures:
